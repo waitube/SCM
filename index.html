@@ -3,154 +3,133 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>평생 사주 기반 대학매칭</title>
+<title>와이튜브 수시매칭 — 사주 × 실제 입결로 짜는 수시 6장</title>
+<meta name="description" content="사주 용신·희신·관성과 대학어디가 공시 기반 3개년 입결로 희망 계열 수시 6장을 자동으로 짜 드립니다. 와이튜브 무료 진로 도구.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700;900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="saju-styles.css">
-<link rel="stylesheet" href="college-match-styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="susi-styles.css?v=2">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#A2352A">
+<meta name="theme-color" content="#2D3B36">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="사주매칭">
+<meta name="apple-mobile-web-app-title" content="와이튜브 수시">
 </head>
 <body>
-<div class="texture"></div>
-<header>
-  <div class="eyebrow">평생 큐레이션 플랫폼 · 대학매칭</div>
-  <h1>四柱 대학매칭</h1>
-  <p>사주 오행 기반으로 어울리는 대학을 찾고, 내신등급으로 지원 가능권을 추립니다</p>
+<header class="top">
+  <div class="brand"><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>WAITUBE</div>
+  <h1>와이튜브 <em>수시매칭</em></h1>
+  <p>사주로 맞는 대학을 고르고, 3개년 실제 입결로 수시 6장을 짜 드립니다</p>
 </header>
 
-<main>
-  <div class="warn-banner">
-    ⚠ <b>안내:</b> 이 서비스는 참고용 진로 컨설팅 도구입니다. 대학 매칭은 명리학 이론(관성·용신·희신)을 기반으로 한 참고 자료입니다.<br>
-    <b>수시 내신 커트라인은 대학어디가(adiga.kr) 공시자료를 재가공한 실제 데이터</b>(2023~2026학년도, 192개교)를 사용하며, 최종 70% 컷 기준입니다. <b>정시 데이터는 아직 없습니다.</b>
-    실제 지원 시에는 최신 모집요강과 배치표를 반드시 다시 확인하세요.
-  </div>
-
-  <div class="card">
-    <h2>생년월일시 · 내신등급 입력</h2>
-    <form id="matchForm">
-      <label>이름 (선택)</label>
-      <input type="text" id="name" placeholder="예: 홍길동">
-
-      <div class="row">
-        <div>
-          <label>생년월일 (양력)</label>
-          <input type="date" id="bdate" required min="1900-01-01" max="2035-12-31">
-        </div>
-      </div>
-
-      <label>태어난 시각</label>
-      <input type="time" id="btime">
-      <div class="unknown-time">
-        <input type="checkbox" id="timeUnknown"> <label style="margin:0;" for="timeUnknown">태어난 시각을 모릅니다 (시주 제외하고 계산)</label>
-      </div>
-
-      <label>성별</label>
-      <div class="chip-group" id="genderGroup">
-        <div class="chip active" data-val="M">남</div>
-        <div class="chip" data-val="F">여</div>
-      </div>
-
-      <label>사는 지역 (지방거점국립대 추천 시 근접 지역 우선 반영)</label>
-      <select id="region">
-        <option value="서울">서울</option>
-        <option value="인천">인천</option>
-        <option value="경기북부">경기북부</option>
-        <option value="경기남부">경기남부</option>
-        <option value="강원">강원</option>
-        <option value="대전">대전</option>
-        <option value="세종">세종</option>
-        <option value="충남">충남(천안·아산 등)</option>
-        <option value="충북">충북</option>
-        <option value="광주">광주</option>
-        <option value="전남">전남</option>
-        <option value="전북">전북</option>
-        <option value="대구">대구</option>
-        <option value="경북">경북</option>
-        <option value="부산">부산</option>
-        <option value="울산">울산</option>
-        <option value="경남">경남</option>
-        <option value="제주">제주</option>
-      </select>
-
-      <div class="caption" style="text-align:left; margin-top:10px;">※ 자시(23~01시) 출생자는 정자시(23시30분부터 다음날로 취급) 기준으로 고정 계산됩니다.</div>
-
-      <div class="grade-input-row">
-        <div>
-          <label>내신 등급 (평균, 1.0~9.0)</label>
-          <input type="number" id="grade" min="1" max="9" step="0.1" placeholder="예: 1.8" required>
-        </div>
-      </div>
-
-      <button type="submit" class="submit">대학매칭 결과보기</button>
-    </form>
-  </div>
-
-  <div id="result" class="hidden">
-    <div class="card">
-      <h2>사주 요약</h2>
-      <div id="sajuSummary" class="caption" style="text-align:left; font-size:13px;"></div>
-      <div class="summary-strip" id="sajuChips"></div>
+<main class="wrap">
+  <form id="formCard" class="card" autocomplete="off">
+    <h2><span class="num">1</span>학생 정보</h2>
+    <label>이름 <span class="sub">(선택)</span></label>
+    <input type="text" id="name" placeholder="예: 홍길동">
+    <div class="row2">
+      <div><label>생년월일 <span class="sub">(양력)</span></label><input type="date" id="bdate" required min="2000-01-01" max="2020-12-31"></div>
+      <div><label>태어난 시각</label><input type="time" id="btime"></div>
+    </div>
+    <div class="check"><input type="checkbox" id="timeUnknown"><span>태어난 시각을 몰라요 (시주 빼고 계산)</span></div>
+    <div class="row2">
+      <div><label>성별</label><div class="chips" id="gender"><div class="chip single on" data-v="M">남</div><div class="chip single" data-v="F">여</div></div></div>
+      <div><label>사는 곳 <span class="sub">(지역인재 판정)</span></label>
+        <select id="region">
+          <option>서울</option><option>인천</option><option>경기북부</option><option>경기남부</option><option>강원</option>
+          <option>대전</option><option>세종</option><option selected>충남</option><option>충북</option>
+          <option>광주</option><option>전남</option><option>전북</option><option>대구</option><option>경북</option>
+          <option>부산</option><option>울산</option><option>경남</option><option>제주</option>
+        </select></div>
     </div>
 
-    <div class="card">
-      <h2>일주 기반 추천 직업</h2>
-      <div id="jobSection"></div>
+    <h2 style="margin-top:22px"><span class="num">2</span>내신</h2>
+    <div class="row2">
+      <div><label>지원 학년도</label><select id="examYear"></select></div>
+      <div><label>내신 등급제</label><div class="chips" id="scale"><div class="chip single" data-v="9">9등급</div><div class="chip single on" data-v="5">5등급</div></div></div>
+    </div>
+    <label>내신 평균 등급 <span class="sub" id="gradeRange">(1.0~5.0)</span></label>
+    <input type="number" id="grade" step="0.01" min="1" max="9" placeholder="예: 2.1" required inputmode="decimal">
+    <div class="hint" id="scaleHint">2028학년도(현 고2)부터 내신 5등급제 — 입결은 9등급 자료를 5등급으로 환산해 비교합니다.</div>
+
+    <h2 style="margin-top:22px"><span class="num">3</span>희망 진로</h2>
+    <label>희망 계열 <span class="sub">(여러 개 선택, 안 고르면 전체)</span></label>
+    <div class="chips multi" id="cats">
+      <div class="chip" data-v="인문사회">인문사회</div><div class="chip" data-v="자연과학">자연과학</div><div class="chip" data-v="공학">공학</div>
+      <div class="chip" data-v="의약보건">의약·보건</div><div class="chip" data-v="예체능">예체능</div><div class="chip" data-v="광역·자유전공">자유전공·광역</div>
+    </div>
+    <label>희망 학과 키워드 <span class="sub">(선택, 쉼표로 여러 개)</span></label>
+    <input type="text" id="keyword" placeholder="예: 간호, 컴퓨터, 경영">
+    <label>전형</label>
+    <div class="chips multi" id="kinds"><div class="chip on" data-v="교과">학생부교과</div><div class="chip on" data-v="종합">학생부종합</div></div>
+    <div class="check"><input type="checkbox" id="special"><span>특별전형(농어촌·기회균형·종교추천 등 자격 필요) 포함</span></div>
+
+    <h2 style="margin-top:22px"><span class="num">4</span>6장 전략</h2>
+    <div class="strategy" id="strategy">
+      <div class="opt" data-v="공격형"><b>공격형</b><span>상향3·소신1<br>적정1·안정1</span></div>
+      <div class="opt on" data-v="균형형"><b>균형형</b><span>상향2·적정2<br>안정2</span></div>
+      <div class="opt" data-v="안정형"><b>안정형</b><span>상향1·적정2<br>안정3</span></div>
+    </div>
+    <div class="hint">※ 자시(23~01시) 출생은 와이튜브 기준 정자시(23시 30분부터 다음날)로 계산합니다.</div>
+    <button type="submit" class="btn" style="margin-top:18px">수시 6장 짜기</button>
+  </form>
+
+  <section id="result" class="hidden">
+    <div class="card" id="summaryCard"></div>
+
+    <nav class="tabs no-print" id="tabs">
+      <div class="tab on" data-t="six">수시 6장</div>
+      <div class="tab" data-t="all">전체 추천</div>
+      <div class="tab" data-t="luck">입시운</div>
+      <div class="tab" data-t="saju">사주·직업</div>
+    </nav>
+
+    <div class="panel" data-p="six"><div class="card"><h2>수시 6장 자동 조합</h2><div id="sixBox"></div></div></div>
+    <div class="panel hidden" data-p="all"><div class="card"><h2>전체 추천 학과</h2><div id="allBox"></div></div></div>
+    <div class="panel hidden" data-p="luck"><div class="card"><h2>입시운 — 대운·세운·월운</h2><div id="luckBox"></div></div></div>
+    <div class="panel hidden" data-p="saju"><div class="card"><h2>사주 요약 · 일주 직업</h2><div id="sajuBox"></div></div></div>
+
+    <div class="btn-row no-print" style="margin-bottom:14px">
+      <button class="btn ghost" id="pdfBtn" type="button">PDF로 저장</button>
+      <button class="btn ghost" id="shareBtn" type="button">결과 공유하기</button>
+    </div>
+    <div class="btn-row no-print" style="margin-bottom:14px">
+      <button class="btn ghost" id="editBtn" type="button">조건 바꿔 다시 보기</button>
+      <a class="btn ghost" href="#" id="resetBtn">처음부터</a>
     </div>
 
-    <div class="card">
-      <h2>① 관(官) 추천</h2>
-      <div id="gwanSection"></div>
-    </div>
-
-    <div class="card">
-      <h2>② 용신·희신 추천 (내신 반영)</h2>
-      <div id="susiSection"></div>
+    <div class="card cta">
+      <h2>이 6장, 정말 괜찮을까요?</h2>
+      <p>여기 나온 확률은 <b>내신 숫자만</b> 본 참고값이에요. 실제 합격은 학생부(세특·활동), 수능최저, 면접이 함께 결정합니다. 와이튜브 1:1 상담에서 학생부와 적성까지 같이 보고 6장을 다시 다듬어 드려요.</p>
+      <a class="btn yellow" id="ctaChat" href="https://pf.kakao.com/_ixfBXn/chat" target="_blank" rel="noopener">카톡 채널로 무료 3줄 진단 받기</a>
+      <a class="btn ghost" style="margin-top:8px" href="https://pf.kakao.com/_ixfBXn/friend" target="_blank" rel="noopener">@waitube 채널 추가</a>
+      <p style="margin-top:10px;text-align:center">☎ <a href="tel:010-9704-3342">010-9704-3342</a> · 분당 · 부여 상담실 · 전국 화상/전화</p>
     </div>
 
     <div class="card">
       <h2>참고 사항</h2>
       <div class="note">
-        · 오행 매핑: 초성 목(ㄱㅋㄲ)·화(ㄴㄷㄹㅌ)·토(ㅇㅎ)·금(ㅅㅈㅊ)·수(ㅁㅂㅍ) 기준, 전국 대학 417개교 DB를 사용했습니다.<br>
-        · ① 관(官) 추천은 일간 기준 관성 오행에 맞는 대학을 지역티어 순으로 보여주며, 내신등급과는 무관합니다.<br>
-        · ② 용신·희신 추천은 내신등급을 반영해 상향/소신/적정/안정/하향으로 정리한 것입니다(모집인원이 많은 전형을 우선 고려).<br>
-        · 남학생은 여자대학교가 자동으로 제외됩니다.<br>
-        · 수시 데이터 출처: 대학어디가(adiga.kr) 공시자료를 재가공한 자료(원작 김현석·가공 박한민, 2023~2026학년도, 192개교). 중계열 분류는 모두의진학(박상근) 자료와 대조했습니다. 정시 데이터는 아직 확보되지 않았습니다.<br>
-        · 배치표는 매년 바뀌므로, 실제 지원 전 최신 자료로 다시 확인해야 합니다.
+        · <b>합격 가능성(%)</b>은 최근 3개년 최종 70% 컷(최근 해에 가중)과 해마다 출렁인 폭으로 계산한 <b>내신 기준 참고지표</b>입니다. 학생부종합은 서류 비중이 커서 폭을 넓게 잡았고, 의·치·한·약·수의는 수능최저·면접 변수가 커서 더 보수적으로(최대 70%) 표시합니다.<br>
+        · 지역인재 전형은 사는 곳과 같은 권역(충청·호남·대경·부울경·강원·제주) 대학만 보여 줍니다. 대학마다 '해당 시·도 고교 출신'처럼 더 좁게 정하기도 하니 모집요강을 꼭 확인하세요.<br>
+        · 대학 선택은 대학명 초성 오행(목 ㄱㅋㄲ · 화 ㄴㄷㄹㅌ · 토 ㅇㅎ · 금 ㅅㅈㅊ · 수 ㅁㅂㅍ)과 학생의 용신·희신·관성을 맞춘 와이튜브 이론을 따릅니다. 남학생은 여자대학이 자동 제외됩니다.<br>
+        · 입시운은 흐르는 운의 지지 기준(십신 × 12운성)이며, 월운은 절기 기준 대략의 달입니다.<br>
+        · 수시 데이터: 대학어디가(adiga.kr) 공시자료를 2차 가공한 자료(원작 김현석·가공 박한민, 중계열·모집인원 박상근, 2023~2026학년도, 192개교). 수능최저 조건은 들어 있지 않습니다. 지원 전에는 반드시 최신 모집요강을 다시 확인하세요.
       </div>
     </div>
-    <div class="card cta-card">
-      <h2>더 정확한 결과가 필요하신가요?</h2>
-      <div class="note">
-        이 결과는 명리학 오행과 공개 배치표를 기반으로 한 <b>무료 참고 자료</b>예요.
-        실제 지원 전략은 학생의 세특·비교과·전형별 유불리까지 함께 봐야 정확해지는데,
-        <b>와이튜브 1:1 심화 상담</b>에서는 명리학 기반 진로설계(내아백)와 최신 실제 배치표를 함께 반영해 훨씬 구체적인 지원 전략을 잡아드립니다.
-      </div>
-      <a href="#" id="ctaButton" class="submit" style="display:block; text-align:center; text-decoration:none; margin-top:12px;">와이튜브 심화 상담 신청하기</a>
-    </div>
-  </div>
+  </section>
+
+  <div class="foot">와이튜브(Waitube) · Who Am I + YouTube<br>경기 성남시 분당구 벌말로 33, 201호 · waitube@naver.com<br><a href="index-v1.html">이전 버전 보기</a></div>
 </main>
 
 <script src="saju-core.js"></script>
 <script src="universities-data.js"></script>
 <script src="saju-university-map.js"></script>
-<script src="saju-grade-filter.js"></script>
-<script src="real-susi-placement-data.js"></script>
+<script src="susi-data.min.js"></script>
 <script src="ilju-jobs.js"></script>
-<script src="college-match-ui.js"></script>
+<script src="susi-plus.js?v=2"></script>
+<script src="susi-ui.js?v=2"></script>
 <script>
-  // TODO: 실제 상담 신청 링크(카카오채널, 신청폼, 전화 등)로 아래 href를 교체하세요.
-  document.getElementById('ctaButton').href = 'https://open.kakao.com/o/s2ZATWpc';
-  document.getElementById('ctaButton').target = '_blank';
-  document.getElementById('ctaButton').rel = 'noopener';
-
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(() => {});
-    });
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
 </script>
 </body>

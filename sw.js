@@ -7,20 +7,17 @@
    갱신했다면 CACHE_NAME의 버전 숫자를 올려서 캐시를 새로 채우세요.
    ============================================================ */
 
-const CACHE_NAME = 'saju-match-v3';
+const CACHE_NAME = 'waitube-susi-v4';
 const ASSETS = [
   './index.html',
-  './saju-app.html',
-  './saju-styles.css',
-  './college-match-styles.css',
+  './susi-styles.css',
   './saju-core.js',
-  './saju-ui.js',
   './saju-university-map.js',
-  './saju-grade-filter.js',
-  './college-match-ui.js',
   './universities-data.js',
-  './real-susi-placement-data.js',
+  './susi-data.min.js',
   './ilju-jobs.js',
+  './susi-plus.js',
+  './susi-ui.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
@@ -43,6 +40,10 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (event.request.mode === 'navigate') {
+    event.respondWith(fetch(event.request).catch(() => caches.match('./index.html')));
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((cached) => {
       const fetchPromise = fetch(event.request)

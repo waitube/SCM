@@ -1,18 +1,38 @@
 {
-  "name": "사주 기반 대학매칭 | 와이튜브",
-  "short_name": "사주매칭",
-  "description": "명리학 오행으로 어울리는 대학을 찾고, 내신등급으로 지원 가능권을 추려보는 와이튜브의 무료 진로 참고 도구",
+  "name": "와이튜브 수시매칭",
+  "short_name": "와이튜브 수시",
+  "description": "사주 용신·희신·관성과 3개년 실제 입결로 희망 계열 수시 6장을 짜 주는 와이튜브 무료 진로 도구",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#E8DEC4",
-  "theme_color": "#A2352A",
+  "background_color": "#F7F4EC",
+  "theme_color": "#2D3B36",
   "lang": "ko",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
