@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0f5a4a">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<title>WAI 종합성향리포트</title>
+<title>WAI 종합 성향 리포트</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -248,6 +248,50 @@ table{border-collapse:collapse;width:100%}
 .gate-card form{display:flex;gap:8px}.gate-card button{white-space:nowrap}.gate-card input{font-size:16px;letter-spacing:.06em}
 .gate-msg{color:#c53030!important;min-height:1.2em}
 .gate-notice{background:#fdf3dc;color:#7a4f0c;border:1px solid #ecd59e;border-radius:6px;padding:6px 10px;font-size:12.5px;margin:0 0 10px}
+/* ---------- 와이튜브 설문 ---------- */
+.sv-modal{position:fixed;inset:0;background:rgba(10,25,22,.45);z-index:40;display:flex;align-items:center;justify-content:center;padding:16px}
+.sv-card{background:var(--app-panel);color:var(--app-text);border-radius:12px;width:min(920px,100%);height:min(92vh,100%);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--app-line)}
+.sv-card header{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--app-line);flex-wrap:wrap}
+.sv-card header b{font-family:var(--f-display);font-size:18px}
+.sv-card header span{flex:1;color:var(--app-muted);font-size:12.5px;min-width:160px}
+.sv-card header button{background:var(--app-accent);color:var(--app-accent-fg);border:0;border-radius:7px;padding:8px 12px;font-weight:600;cursor:pointer}
+#svTabs{display:flex;gap:4px;padding:8px 12px;overflow-x:auto;border-bottom:1px solid var(--app-line)}
+#svTabs button{white-space:nowrap;border:1px solid var(--app-line);background:var(--app-field);color:var(--app-text);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer}
+#svTabs button.on{background:var(--app-accent);color:var(--app-accent-fg);border-color:var(--app-accent)}
+#svBody{overflow:auto;padding:12px 16px 40px;flex:1}
+#svBody h5{margin:14px 0 4px;color:var(--app-accent);font-size:13px}
+.sv-q{display:flex;flex-direction:column;gap:5px;padding:8px 0;border-bottom:1px dashed var(--app-line);font-size:13px}
+.sv-q input[type=text],.sv-q textarea{width:100%;border:1px solid var(--app-line);border-radius:6px;padding:6px 8px;background:var(--app-field);color:var(--app-text);font:inherit}
+.sv-add{background:linear-gradient(90deg,rgba(242,179,90,.12),transparent)}
+.sv-new{font-style:normal;font-size:10.5px;background:#f2b35a;color:#3b2603;border-radius:4px;padding:0 5px;margin-left:4px}
+.sv-opts{display:flex;flex-wrap:wrap;gap:5px}
+.sv-opts label,.sv-five label,.sv-ab label{cursor:pointer}
+.sv-opts input,.sv-five input,.sv-ab input{position:absolute;opacity:0;width:1px;height:1px}
+.sv-opts span{display:inline-block;border:1px solid var(--app-line);border-radius:6px;padding:4px 9px;font-size:12.3px;background:var(--app-field)}
+.sv-opts input:checked+span,.sv-five input:checked+span{background:var(--app-accent);color:var(--app-accent-fg);border-color:var(--app-accent)}
+.sv-opts input:focus-visible+span,.sv-five input:focus-visible+span,.sv-ab input:focus-visible+span{outline:2px solid var(--app-accent);outline-offset:1px}
+.sv-ab{display:grid;grid-template-columns:22px 1fr 1fr;gap:6px;align-items:stretch;padding:4px 0;font-size:12.6px}
+.sv-ab>b{color:var(--app-muted);align-self:center}
+.sv-ab span{display:block;height:100%;border:1px solid var(--app-line);border-radius:6px;padding:6px 8px;background:var(--app-field)}
+.sv-ab label.on span,.sv-ab input:checked+span{background:var(--app-accent);color:var(--app-accent-fg);border-color:var(--app-accent)}
+.sv-lk{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--app-line);font-size:12.6px}
+.sv-lk>b{color:var(--app-muted)}
+.sv-five{display:flex;gap:3px}
+.sv-five span{display:inline-block;min-width:30px;height:30px;line-height:30px;text-align:center;border:1px solid var(--app-line);border-radius:6px;background:var(--app-field);font-size:12px;padding:0 4px}
+.sv-res{width:100%;border-collapse:collapse;font-size:13px}.sv-res th{text-align:left;width:90px;color:var(--app-muted);padding:6px 4px;border-bottom:1px solid var(--app-line)}.sv-res td{padding:6px 4px;border-bottom:1px solid var(--app-line)}
+.sv-fl{padding-left:18px;font-size:12.6px}
+@media (max-width:620px){ .sv-ab{grid-template-columns:18px 1fr} .sv-ab label:last-child{grid-column:2} .sv-lk{grid-template-columns:22px 1fr} .sv-five{grid-column:2} .sv-modal{padding:0} .sv-card{height:100%;border-radius:0} }
+/* 리포트 지면 */
+.sv-bar{display:grid;grid-template-columns:118px 1fr 34px;gap:6px;align-items:center;font-size:11.2px;margin:2px 0}
+.sv-bar i{height:9px;background:#eef2f1;border-radius:5px;overflow:hidden;display:block}.sv-bar i b{display:block;height:100%;border-radius:5px}
+.sv-bar em{font-style:normal;text-align:right;color:var(--muted)}
+.sv-mbti{display:flex;flex-direction:column;gap:5px;margin:4px 0}
+.sv-ax{display:grid;grid-template-columns:62px 1fr 62px 44px;gap:8px;align-items:center;font-size:11.5px}
+.sv-ax span{color:var(--muted)}.sv-ax span.on{color:var(--ink-2);font-weight:700}.sv-ax span:nth-child(3){text-align:right}
+.sv-track{height:10px;background:#f3e7d6;border-radius:5px;overflow:hidden}.sv-track i{display:block;height:100%;background:var(--ink)}
+.sv-ax em{font-style:normal;color:var(--muted);text-align:right}
+.sv-warn{color:#9b2424}
+.sv-tight .kv th{font-size:10.6px;padding:2px 6px 2px 0}.sv-tight .kv td{font-size:11.2px;padding:2px 0;line-height:1.45}.sv-tight h3{margin:4px 0 1px}.sv-tight .grid td{padding:2px 6px;font-size:11.2px}
 /* 인쇄 */
 @page{size:A4;margin:0}
 @media print{
@@ -285,6 +329,11 @@ table{border-collapse:collapse;width:100%}
     <label style="margin-top:8px">담당 컨설턴트<input id="consultant" value="와이튜브 대표 서지원"></label>
     <label style="margin-top:8px">컨설턴트 메모 (종합의견에 들어가요)<textarea id="memo" rows="2" placeholder="예: 상담 시 확인한 관심사, 학교생활 특이사항"></textarea></label>
     <label class="inline" style="margin-top:8px"><input type="checkbox" id="counsel" checked> 상담사용 부록 포함 (상담 질문·산출 근거)</label>
+  </fieldset>
+  <fieldset><legend>와이튜브 설문</legend>
+    <p class="hint">학생·학부모 설문지(기초·성향 40·기질 81·홀랜드 60·메타인지·SDPA·PDPA) 응답을 넣으면 MBTI·애니어그램·홀랜드를 자동 채점해 '실제 검사'로 쓰고, 설문 종합 페이지와 상담사 전용 페이지가 추가돼요.</p>
+    <div class="btns"><button type="button" class="primary" id="btnSurvey">설문 입력 열기</button><button type="button" id="svClear">설문 비우기</button></div>
+    <p class="hint" id="svInfo" role="status"></p>
   </fieldset>
   <details id="det-fp"><summary>지문 · ATD 입력 (선택)</summary>
     <p class="hint">열 손가락 유형을 고르면 다중지능 순위와 뇌 영역 학습유형까지 나와요. 대표 유형만 알면 아래 '대표 유형'만 골라도 됩니다.</p>
@@ -2334,6 +2383,7 @@ function analyze(inp){
   const base=inp.base; const age=ageInfo(inp, base); const stage=W.STAGES.find(s=>s.id===age.stageId);
   const psych=predictPsych(saju, ys, gs, tg);
   const fp=analyzeFingerprint(inp.fp);
+  const sva=(inp.survey&&W.Survey)?W.Survey.toActual(inp.survey):{}; const ia=Object.assign({},sva,Object.fromEntries(Object.entries(inp.actual||{}).filter(([k,v])=>v))); inp.actual=ia;
   const actual={mbti:inp.actual&&inp.actual.mbti||null, ennea:inp.actual&&inp.actual.ennea||null, wing:inp.actual&&inp.actual.wing||null, holland:inp.actual&&inp.actual.holland||null};
   const final={ mbti:actual.mbti||psych.mbti.type, mbtiAlt:psych.mbti.alt, ennea:actual.ennea||psych.ennea.main,
     wing:actual.wing||(actual.ennea? (actual.ennea===9?1:actual.ennea+1) : psych.ennea.wing), holland:actual.holland||psych.holland.code,
@@ -2777,8 +2827,9 @@ function counselPage(r){
 
 W.renderReport=function(r, opt){
   opt=opt||{};
-  const parts=[cover(r), summary(r), sajuPage(r), godPage(r), kuseiPage(r), fpPage(r), psychPage(r), crossPage(r), flowPage(r), yearPage(r), monthPages(r), stagePage(r), roadmapPage(r), coachPage(r), finalPage(r)];
-  if(opt.counsel){ parts.push(counselPage(r)); parts.push(flowAllPage(r)); }
+  const sv=(r.inp.survey&&W.Survey)?W.Survey.reportPages(r.inp.survey,(k,t,b,o)=>page(r,k,t,b,o),{predMbti:r.psych.mbti.type}):{main:"",counsel:""};
+  const parts=[cover(r), summary(r), sajuPage(r), godPage(r), kuseiPage(r), fpPage(r), psychPage(r), crossPage(r), sv.main, flowPage(r), yearPage(r), monthPages(r), stagePage(r), roadmapPage(r), coachPage(r), finalPage(r)];
+  if(opt.counsel){ parts.push(counselPage(r)); if(sv.counsel) parts.push(sv.counsel); parts.push(flowAllPage(r)); }
   return parts.join("");
 };
 })(window.WAI);
@@ -3048,7 +3099,7 @@ function toProfile(r, opt){
     year:Object.assign({year:r.year.year, age:r.year.age}, flow(r.year)),
     years10:r.years10.map(y=>Object.assign({year:y.year}, flow(y))),
     months:r.months.map(m=>Object.assign({idx:m.idx, from:clone(m.from), to:clone(m.to), tier:m.tier}, flow(m))),
-    jobs, model, checklist:chk, checkSet:checkSet(stg),
+    jobs, model, checklist:chk, checkSet:checkSet(stg), survey:i.survey?clone(i.survey):null,
     toolJobs:{ rhythm:clone(W.KUSEI[k.stars.day].major) }
   };
 }
@@ -3502,10 +3553,516 @@ function counselPage(p){
 
 W.renderBrainReport=function(p, opt){
   opt=opt||{};
-  const parts=[cover(p), summary(p), mapPage(p), systemsPage(p), rhythmPage(p), fpPage(p), psychPage(p), crossPage(p), checklistPage(p), seasonPage(p), yearPage(p), monthPages(p), stagePage(p), roadmapPage(p), coachPage(p), finalPage(p)];
-  if(opt.counsel){ parts.push(counselPage(p)); parts.push(seasonAllPage(p)); }
+  const sv=(p.survey&&W.Survey)?W.Survey.reportPages(p.survey,(k,t,b,o)=>page(p,k,t,b,o),{predMbti:p.psych.mbti.type}):{main:"",counsel:""};
+  const parts=[cover(p), summary(p), mapPage(p), systemsPage(p), rhythmPage(p), fpPage(p), psychPage(p), crossPage(p), sv.main, checklistPage(p), seasonPage(p), yearPage(p), monthPages(p), stagePage(p), roadmapPage(p), coachPage(p), finalPage(p)];
+  if(opt.counsel){ parts.push(counselPage(p)); if(sv.counsel) parts.push(sv.counsel); parts.push(seasonAllPage(p)); }
   return parts.join("");
 };
+})(window.WAI);
+
+</script>
+<script>
+/* ============================================================
+   wai-survey-data.js — 와이튜브 설문지 문항 · 채점 키 (설문 v2)
+   원본: WAITUBE 설문지 1~9 (기초·성향·기질·홀랜드·지문·메타인지·SDPA·학부모 기초·PDPA)
+   v2 추가 문항은 add:true 로 표시
+   ============================================================ */
+window.WAI=window.WAI||{};
+(function(W){
+const SV={};
+
+/* ---------- 1. 기초 설문 (학생) ---------- */
+SV.BASIC_S=[
+  {id:"sleep",  sec:"생활 리듬", q:"수면 및 생활 패턴", opts:["아침형 (일찍 기상)","저녁형 (늦게 기상)","불규칙함 (매일 다름)"]},
+  {id:"golden", sec:"생활 리듬", q:"집중이 가장 잘 되는 시간", opts:["오전 (09~12시)","오후 (13~17시)","저녁 (19~22시)","심야 (22시 이후)"]},
+  {id:"energy", sec:"생활 리듬", q:"평소 체력(에너지) 수준", opts:["매우 강함 (철인)","보통","약함 (쉽게 지침)"]},
+  {id:"stress", sec:"생활 리듬", q:"스트레스 반응 (싫은 소리 들었을 때)", opts:["흘려 듣는다 (무던함)","겉으론 참지만 속으로 삭힌다 (속앓이)","즉각적으로 화를 낸다 (표출)","하루 종일 생각나서 아무것도 못 한다 (예민)"]},
+  {id:"dream",  sec:"진로·비전", q:"현재 희망하는 진로(직업 또는 학과)", text:true},
+  {id:"why",    sec:"진로·비전", q:"그 진로를 희망하게 된 결정적인 이유", opts:["내가 정말 좋아서 / 가슴이 뛰어서","부모님, 선생님 등 어른들의 권유","돈/명예/멋있어 보여서","내 성적에 맞춰서 갈 수 있는 현실적인 곳이라서"]},
+  {id:"explore",sec:"진로·비전", q:"그 분야를 알기 위해 '공부 외'에 스스로 찾아본 행동", text:true},
+  {id:"crit",   sec:"진로·비전", q:"진로 결정 시 가장 중요하게 생각하는 기준", opts:["돈(연봉)","흥미/적성","직업 안정성","사회적 명예","워라밸","사회적 기여"]},
+  {id:"parentHope",sec:"진로·비전", q:"부모님이 나에게 기대하는 진로/직업", text:true},
+  {id:"understand",sec:"진로·비전", q:"현재 자신의 학습 이해도", opts:["수업 내용을 90% 이상 완벽히 이해하고 설명할 수 있다","70% 정도는 알겠지만, 응용은 어렵다","반은 알아듣고 반은 멍하니 있는다","솔직히 무슨 말인지 하나도 모르겠다"]},
+  {id:"track",  sec:"학업", q:"현재 계열 (또는 희망 계열)", opts:["인문/사회","자연/이공","의학/보건","예체능","미정","모름"]},
+  {id:"likeSub",sec:"학업", q:"가장 좋아하는 과목과 이유", text:true},
+  {id:"hateSub",sec:"학업", q:"가장 싫어하는 과목과 이유", text:true},
+  {id:"grade",  sec:"학업", q:"본인의 현재 성적대 (내신 기준 / 스스로 생각하기에)", opts:["최상위권","상위권","중위권","하위권"]},
+  {id:"selfStudy",sec:"학업", q:"하루 평균 자기주도 학습 시간 (학원/과외 제외)", opts:["0~1시간 미만","1~2시간","2~3시간","3시간 이상"]},
+  {id:"sleepH", sec:"생활", q:"하루 평균 수면 시간", text:true},
+  {id:"phone",  sec:"생활", q:"스마트폰 주 사용 용도 (1~3위)", text:true},
+  {id:"apps",   sec:"생활", q:"주로 사용하는 앱 (Top 2)", text:true},
+  {id:"stressSrc",sec:"생활", q:"현재 가장 큰 스트레스 원인 (중복 가능)", multi:true, opts:["학업/성적","친구 관계","부모님 갈등","외모","진로 불확실성","경제적 문제","기타"]},
+  {id:"distract",sec:"생활", q:"집공부 방해 요소", multi:true, opts:["소음","가족 간섭","폰/컴퓨터 유혹","정리 안 된 방","없음"]},
+  {id:"worry",  sec:"상담 목표", q:"현재 가장 해결하고 싶은 고민 1순위", opts:["성적 상승","진로 찾기","무기력 탈출","인간관계 회복","부모님 설득"]},
+  {id:"goal",   sec:"상담 목표", q:"이 상담을 통해 가장 얻어가고 싶은 것", opts:["나에게 맞는 구체적인 직업 찾기","현재 성적으로 갈 수 있는 대학/학과 확인","공부법 코칭 및 동기 부여","나의 숨겨진 재능이나 강점 발견","자존감 회복 및 심리적 안정"]},
+  // v2 추가
+  {id:"timeSrc",sec:"출생 정보 확인", add:true, q:"태어난 시간은 어디서 확인했나요?", opts:["출생증명서·산모수첩 기록","부모님 기억 (거의 정확)","부모님 기억 (대략)","모름"]},
+  {id:"birthPlace",sec:"출생 정보 확인", add:true, q:"태어난 지역 (시·도)", text:true},
+  {id:"mbtiSrc",sec:"출생 정보 확인", add:true, q:"적어 준 MBTI는 어떤 검사 결과인가요?", opts:["학교·기관 정식 검사","인터넷 무료 검사","친구·느낌으로 짐작","해 본 적 없음"]},
+  {id:"subjGrades",sec:"학업", add:true, q:"최근 학기 주요 과목 성적 (국·영·수·사·과, 등급 또는 점수)", text:true},
+  {id:"activity",sec:"학업", add:true, q:"꾸준히 하고 있는 활동 (동아리·운동·악기·봉사 등, 기간 포함)", text:true}
+];
+
+/* ---------- 2. 학생 성향 검사 (MBTI, 4파트 × 10) A/B ---------- */
+SV.MBTI_PARTS=[
+  {axis:["E","I"], name:"에너지의 방향", items:[
+    ["나서기를 좋아해 실수를 할 때가 종종 있다","조용해서 주변 사람들이 답답할 때가 있다"],
+    ["새로운 사람을 만나도 많이 어색하지 않다","모르는 사람을 만나는 일이 어색하다"],
+    ["말하면서 생각하고 대화 도중 결심할 때가 있다","의견을 말하기 앞서 신중히 생각하는 편이다"],
+    ["팀으로(여럿이) 일하는 것이 편하다","혼자 혹은 소수로 일하는 것이 편하다"],
+    ["나의 견해를 사람들에게 표현하기를 좋아한다","대체로 나의 생각을 내 안에 간직하는 편이다"],
+    ["말을 할 때 제스처(동작)가 큰 편이다","말을 할 때 제스처를 사용하지 않는 편이다"],
+    ["오랜 시간 혼자 일하면 외롭고 지루한 편이다","혼자서 오랜 시간 일을 잘하는 편이다"],
+    ["일할 때 적막한 것보다는 약간의 소리가 도움이 된다","소음이 있는 곳에서 일을 할 때 힘들다"],
+    ["말이 빠르고 목소리가 큰 편이다","말이 느리고 목소리가 조용한 편이다"],
+    ["활동적인 편이다","집에 있는 것이 편하다"]]},
+  {axis:["S","N"], name:"인식 기능", items:[
+    ["미래보다는 현재 상황에 우선순위를 둔다","현재 상황보다는 미래의 가능성에 우선순위를 둔다"],
+    ["자신의 경험을 기반으로 판단한다","직관(영감)적으로 판단한다"],
+    ["구체적이고 사실적인 묘사를 잘한다","추상적이고 비유적인 표현을 잘한다"],
+    ["사물이나 상황을 볼 때 부분적인 요소가 먼저 보인다","사물이나 상황을 볼 때 전체적인 흐름이 먼저 보인다"],
+    ["창의력을 요구하는 활동을 선호하지 않는다","창의력을 요구하는 활동을 선호한다"],
+    ["익숙한 길로 가는 것을 선호한다","새로운 길로 가는 것을 선호한다"],
+    ["늘 하던 일을 계속하는 것을 선호한다","새로운 일에 도전하는 것을 선호한다"],
+    ["길을 알려줄 때 아주 구체적으로 설명한다","길을 알려줄 때 지도나 방향 위주로 간략히 설명한다"],
+    ["정해진 매뉴얼이나 시간표에 따르는 것이 편하다","주체적으로 방법을 정하는 것을 좋아한다"],
+    ["직접 해보는 실습을 좋아한다","원리를 배우는 이론을 좋아한다"]]},
+  {axis:["T","F"], name:"판단 기능", items:[
+    ["어떤 일의 원인에 대한 '분석'을 먼저 한다","어떤 일의 결과에 대한 '공감'을 먼저 한다"],
+    ["객관적이다 (사실 중심)","감성적이다 (사람 중심)"],
+    ["감정에 치우치지 않고 의사결정을 한다","나와 상대방의 상황을 생각하며 의사결정을 한다"],
+    ["이성과 논리로 행동한다","가치관과 사람 중심으로 행동한다"],
+    ["\"능력이 있다/일 잘한다\"는 소리를 듣기 좋아한다","\"따뜻하다/좋은 사람이다\"는 소리를 듣기 좋아한다"],
+    ["토론을 할 때 주로 자신의 주장을 피력한다","토론을 할 때 주로 상대방의 주장을 경청한다"],
+    ["솔직하고 직선적인 말이 편하다","돌려서 말하더라도 배려하는 말이 편하다"],
+    ["사건의 원인과 결과를 먼저 파악한다","사람의 기분을 먼저 파악한다"],
+    ["사람들이 나를 차갑다고(냉철하다고) 느끼는 편이다","사람들이 나를 따뜻하다고(다정하다고) 느끼는 편이다"],
+    ["자신에게 불리해도 할 말은 논리적으로 하는 편이다","불리하면 관계를 위해 좋게 넘어가는 편이다"]]},
+  {axis:["J","P"], name:"생활 양식", items:[
+    ["한번 내린 결정은 잘 변경하지 않는다","상황에 따라 결정을 융통성 있게 변경하는 편이다"],
+    ["계획에 의해서 미리미리 처리하는 편이다","마지막에 임박했을 때(벼락치기) 처리하는 편이다"],
+    ["철저하게 계획된 여행이 편하다","갑자기 떠나는 즉흥적인 여행이 편하다"],
+    ["평소에 정리 정돈을 자주 하는 편이다","날을 잡고 한 번에 몰아서 정리하는 편이다"],
+    ["체계적이고 조직적인 분위기에서 일이 잘된다","자유롭고 개인적인 분위기에서 일이 잘된다"],
+    ["꼼꼼하고 계획적이다","나의 순발력과 융통성을 믿는다"],
+    ["정해진 규칙과 규범을 잘 지킨다","자유로운 것을 즐긴다"],
+    ["사람들과 일할 때(과제 등) 친해진다","사람들과 놀 때 친해진다"],
+    ["내 책상은 항상 정리가 잘 되어있다","내 책상은 어지러워 보이지만 나름의 질서가 있다"],
+    ["쇼핑을 갈 때 목록을 적어가는 편이다","쇼핑을 갈 때 적지 않고 가서 끌리는 것을 본다"]]}
+];
+
+/* ---------- 3. 성격 기질 검사 (애니어그램 81문항, 1~5점) ---------- */
+SV.ENNEA_ITEMS=[
+ "나는 매사에 낙천적이어서 슬프거나 고통스러운 일은 되도록 빨리 잊는다.",
+ "나는 자신감이 넘치고 적응력이 뛰어나며 일을 효율적으로 처리한다.",
+ "나는 따뜻하고 사람들에게 베풀기를 좋아한다.",
+ "나는 느긋하고 편안한 상태를 추구하며, 타인으로부터 안정감을 준다는 평가를 듣는다.",
+ "나는 의지가 강하고, 힘이 있으며, 믿을 만하다는 평가를 듣는다.",
+ "나는 충실하고 성실하며 신뢰가 높다는 평가를 듣는다.",
+ "나는 일이나 사람들과의 관계에서 즐거움과 기쁨을 얻는 것을 중요하게 여긴다.",
+ "나는 남들과 다른 고상한 취미를 좋아하며, 아름다운 분위기에 쉽게 매료된다.",
+ "나는 양심적이고 공정하며 성실하다는 평가를 중요하게 생각한다.",
+ "나는 나의 약한 면이 드러나는 것을 싫어하며, 타인에게 의존하고 싶지도 않다.",
+ "나는 내가 관심을 가지는 분야에서만큼은 많은 것을 알고 있다.",
+ "나는 어떤 일을 할 때, 문제점이나 위험요소가 먼저 떠올라 신속히 추진하지 못한다.",
+ "나는 사람들에게 돋보이고 싶고 사회적이나 경제적으로 성공하고 싶다.",
+ "내게 있어 사랑과 관심을 주고받는 것은 매우 중요한 일이다.",
+ "나는 사람들이 갈등하고 싸우는 것이 매우 불안하다.",
+ "나는 새롭고 흥미진진한 일을 접하면 별 고민 없이 뛰어든다.",
+ "나는 다른 사람들이 이해하지 못하는 풍부한 감수성과 독특한 경험을 가지고 있다.",
+ "나는 항상 다른 사람들에게 필요한 존재가 되기를 원한다.",
+ "나는 실수하는 것을 싫어해서 주어진 일을 완벽하게 처리하려고 노력한다.",
+ "나는 대립되는 양쪽 모두가 충분히 이해되며, 공평하게 중재할 수 있다.",
+ "나는 개념, 이론, 추론 등에 관심이 많으며 지적인 면에서 남들보다 우위에 있고 싶다.",
+ "나는 계획을 세우는 데 능숙하고, 다양한 일을 동시에 진행시키는 것을 좋아한다.",
+ "나는 분명한 목표가 있고, 그 목표를 이루기 위해 시간을 효과적으로 활용하며 노력한다.",
+ "나는 옷차림이나 글, 말 등의 결함이 쉽게 눈에 띄어 지적하거나 고치고 싶어진다.",
+ "나는 우유부단하거나 나약하게 잔꾀를 부리는 사람을 싫어한다.",
+ "나는 혼자 일하는 것을 좋아하고 홀로 있는 시간을 즐긴다.",
+ "나는 갑작스러운 변화를 겪거나 형식과 룰을 벗어나는 것에 대해 두려움이 있다.",
+ "나는 밝고 명랑한 어린이 같은 면이 많아 분위기 메이커라는 소리를 자주 듣는다.",
+ "나는 타인의 욕구나 필요를 먼저 생각하기 때문에 타인의 기분이나 상태를 잘 알아차린다.",
+ "나는 불가능하거나 극한의 일들을 접하면 도전하고 싶고 힘이 솟는다.",
+ "나는 어떤 일이든 완전히 준비가 되었다고 생각될 때 시작한다.",
+ "나는 이별, 고독, 슬픔, 상실 등의 감정에 끌린다.",
+ "나는 친구들 모두에게 호감을 사고 싶고 그들의 리더가 되고 싶다.",
+ "나는 사람이나 사물을 '올바른지/그른지' 혹은 '좋은지/나쁜지' 등으로 평가하는 편이다.",
+ "나는 책임 맡은 일을 잊어버리지 않고 기한이 정해진 일을 끝까지 잘 이룬다.",
+ "나는 일을 할 때 수많은 정보를 습득한 후에 가장 객관적이고 합리적인 방법을 찾는다.",
+ "나는 한 가지 일을 끈기 있게 하지 못하는 성향 때문에 마무리를 잘 못할 때가 많다.",
+ "나는 상처를 쉽게 받으며, 부정적인 감정이 느껴질 때 그것을 오래 지속하는 경향이 있다.",
+ "나는 경쟁의식이 강하고, 경쟁에서 이기기 위해 다양한 방법을 사용한다.",
+ "나는 나 자신에 대해 비판적이어서 반성을 많이 한다.",
+ "나는 쉽게 친구를 사귀는 편은 아니지만, 한번 사귀면 오래 지속시킨다.",
+ "나는 규칙이나 사람에 얽매이지 않는, 창조적이고 개성이 드러나는 일을 선호한다.",
+ "나는 사람들과 함께 일할 때 일할 맛이 나며 능률이 오른다.",
+ "나는 주변에 있는 사람이나 자연, 동물, 환경을 좋아하고 일치감을 느낀다.",
+ "나는 자기주장이 강하기 때문에 나와 대립하거나 나를 무서워하는 사람들이 많다.",
+ "나는 몸을 움직여 경험하는 것보다 관찰이나 책을 통해서 더 많은 것을 배운다.",
+ "나는 내가 속해 있는 단체나 모임을 긍정적으로 생각하며 성실하게 참여한다.",
+ "나는 내가 성취한 일을 사람들이 알아주지 않을 때 불쾌하다.",
+ "나는 약속 시간을 철저히 지키는 것을 중요하게 여긴다.",
+ "나는 늘 허용적이지만 한번 분노가 올라오면 자신도 놀랄 정도로 격렬해진다.",
+ "나는 분명한 지침과 명령 체계가 있는 팀 위주의 조직일 때 안정감을 느낀다.",
+ "나는 예민하고 섬세하며 사람들을 잘 이해한다.",
+ "나는 남에게 친절하며, 쉽게 대화하고 잘 이해한다.",
+ "나는 일을 체계적으로 진행하고 깔끔하게 해낸다는 평가를 듣는다.",
+ "나는 모임에 참여하거나 일을 할 때, 리더가 되거나 분위기를 장악하려고 한다.",
+ "나는 많은 사람들과 오래 가까이 있으면 불편하고 쉽게 피로해진다.",
+ "나는 의무감이나 지루함, 강요당하는 것을 견디기 힘들어한다.",
+ "나는 친밀감을 느끼지 못할 때, 불안해지며 내 자신이 가치 없는 존재로 여겨진다.",
+ "나는 질서 정연함을 좋아하고 분명한 규칙과 원칙을 지키며 산다.",
+ "나는 급한 문제에 직면하더라도 남들만큼 심각하게 생각하거나 서두르지 않는다.",
+ "나는 어떤 문제가 생겼을 때 혼자서 해결하는 것이 편하다.",
+ "나는 상황이 어려워지면 누군가 나를 구해주기를 갈망한다.",
+ "나는 내가 하고 있는 일에 관해서는 분명한 성과를 원하며 전문가가 되고 싶다.",
+ "나는 내가 아끼는 사람들에게 무슨 일이 일어났는지 알기 위해 관심을 많이 쏟는다.",
+ "나는 나를 믿고 따르는 사람들의 일은 내 일처럼 돌보고 그를 키워주려 노력한다.",
+ "나는 권모술수를 쓰는 사람을 쉽게 파악하며 그들을 좋아하지 않는다.",
+ "나는 즉흥적으로 말하고 행동하기 때문에 '산만하다'는 평가를 듣기도 한다.",
+ "나는 삶과 사물에 대한 남다른 시각을 좋아하며 그런 내 모습을 인정받고 싶다.",
+ "나는 강요나 명령을 받으면 꾸물대거나 못 들은 척하며 고집을 부리는 등 수동적이다.",
+ "나는 나 자신과 대의를 위해 싸우는 것을 겁내지 않는다.",
+ "나는 호기심이 많아서 어떤 일이든 왜 그런 방식이 되는지 탐구하기를 좋아한다.",
+ "나는 한 가지 일에 전문가는 아닐지라도 여러 가지 일을 대충 잘한다.",
+ "나는 융통성이 있고 상황 판단이 빨라 위기에 강하다.",
+ "나는 화를 내지 않으려고 애쓰지만, 화가 나면 오래가는 편이다.",
+ "나는 타인의 생각과 관점에 반대하기보다는 동의하고 따르는 편이다.",
+ "나는 어떤 결정을 내리기 전에 내가 의지하거나 신뢰하는 사람의 의견을 듣는다.",
+ "나는 아름다움과 자유, 온전한 사랑을 갈망하며, 진정한 자아를 찾아 떠나고 싶다.",
+ "나는 어떻게 하면 사람들로부터 칭찬과 인정을 받을 수 있는지 본능적으로 안다.",
+ "나는 타인을 위해 내가 한 일에 대해 알아주지 않으면 실망스럽고 서운하다.",
+ "나는 직설적이고 지시적인 말투를 많이 사용하며 쉽게 타협하지 않는다.",
+ "나는 감정을 느끼는 것을 어려워하며, 느껴서도 그것이 쉽게 표현되지 않는다."
+];
+/* 문항 → 유형 키 (Claude 초안 · 대표님 검수 필요 · 유형별 9문항) */
+SV.ENNEA_KEY=[7,3,2,9,8,6,7,4,1, 8,5,6,3,2,9,7,4,2, 1,9,5,7,3,1,8,5,6, 7,2,8,5,4,3,1,6,5, 7,4,3,1,6,4,2,9,8, 5,6,3,1,9,6,4,2,1, 8,5,7,2,1,9,5,4,3, 2,8,6,7,4,9,8,5,7, 3,1,9,6,4,3,2,8,9];
+
+/* ---------- 4. 홀랜드 진로 적성 검사 (6유형 × 10, 좋다 1 / 싫다 0) ---------- */
+SV.HOLLAND=[
+ {c:"R",name:"실재형",items:["부속품 등을 맞추어서 복잡한 기계를 조립한다.","고장 난 전자제품이 있으면 고치려는 생각을 한다.","공장에서 기름 묻은 작업복을 입고 자동차 수리를 한다.","운동경기를 한다.","기술자가 되어 공장에서 다른 사람에게 기술을 가르친다.","컴퓨터를 조립한다.","집에서 전기가 고장 난 곳을 찾아내어 직접 고친다.","채소를 심고 가꾼다.","모형비행기를 만들거나 조립한다.","고장 난 장난감을 직접 고친다."]},
+ {c:"I",name:"탐구형",items:["동물이나 식물의 살아가는 모습을 꾸준히 관찰, 연구한다.","암세포의 원인을 밝히는 연구를 한다.","새로운 수학 공식을 만들어 내기 위해 연구한다.","의사가 되어 환자의 질병의 원인을 찾아낸다.","과학실에서 온종일 실험을 한다.","연구실에서 연구 논문을 쓴다.","지구의 역사를 알아내기 위해 바위와 돌을 분석, 연구한다.","학자가 되어 학문을 깊이 연구한다.","도서실에서 많은 책을 읽는다.","새로운 과학 연구 결과를 소개하는 과학 잡지의 기사를 쓴다."]},
+ {c:"A",name:"예술형",items:["아이들이 좋아하는 만화를 그린다.","누구나 좋아하는 동시나 동화를 쓴다.","예술가들의 생활에 관한 전기를 읽는다.","미술전람회나 음악회에 간다.","가수가 되기 위해 노래 연습을 한다.","예술가 모임에 참석하여 작품에 관한 이야기를 듣는다.","예술 사진을 찍는다.","내 방의 실내를 아름답게 장식한다.","연속극의 드라마 대본을 쓴다.","아름다운 그림을 감상하거나 음악을 듣는다."]},
+ {c:"S",name:"사회형",items:["유치원에서 아이들을 가르친다.","어린이들을 귀여워하고 잘 보살피는 일을 한다.","장애가 있는 아이들을 가르치는 선생님이 된다.","어린 아이들에게 재미있는 이야기를 해준다.","가난하고 병든 사람들을 도와준다.","양로원에 봉사하러 간다.","어려운 사람을 돌보는 단체에서 일한다.","불쌍한 사람들을 돕는 일을 한다.","병원의 간호사로 환자들을 보살핀다.","어린이집에서 어린이를 돌보는 일을 한다."]},
+ {c:"E",name:"진취형",items:["물건을 파는 사람들의 관리 책임자가 된다.","법관이 되어 죄인을 재판한다.","경찰이 되어 도둑을 잡으러 찾아다닌다.","많은 사람들을 관리하고 책임지는 회사 사장이 된다.","힘 있고 능력 있는 지도자로서 일한다.","정치가가 되어 반대편의 사람들과 경쟁을 한다.","회장이 되기 위해 선거운동을 한다.","상품을 다른 사람들보다 더 많이 파는 일을 한다.","회사의 새 상품을 거리에 나가서 홍보하고 사게 한다.","학급 행사를 기획하고 친구들을 모아 이끈다."],
+   fix:{9:"v1 문항 '어린이집에서 어린이를 돕는 일을 한다'는 사회형 10번과 중복되어 v2에서 교체"}},
+ {c:"C",name:"관습형",items:["용돈을 어디에 사용했는지 일일이 기록하고 정리한다.","일기를 거의 날마다 쓴다.","창고관리인으로 물건이 들어가고 나가는 것을 확인한다.","은행에서 정확하게 돈을 받고 내주는 일을 한다.","공무원이 잘못되지 않도록 감시하는 사람으로 일한다.","유명한 사람의 비서가 되어 일한다.","컴퓨터 타자를 쳐서 깔끔하게 문서를 정리한다.","국제공항 세관에서 밀수품을 철저히 검사하는 일을 한다.","법원 재판 때 사람들의 말을 빠르게 받아쓰는 일을 한다.","상점에서 들어온 물건의 개수, 가격을 정확히 확인한다."]}
+];
+
+/* ---------- 5. 지문·ATD (상담사 분류 기록) ---------- */
+SV.FP_NOTE="지문 도장 이미지는 프로그램이 자동 판독하지 않습니다. 상담사가 손가락별 유형을 분류해 '지문 · ATD 입력'에 넣어 주세요.";
+
+/* ---------- 6. 학습 메타인지 (중등 이상) ---------- */
+SV.META=[
+ {sub:"수학",q:"일차방정식 (ax + b = 0)의 풀이 과정"},{sub:"수학",q:"일차함수 (y = ax + b)의 풀이 과정"},
+ {sub:"수학",q:"이차방정식 (ax² + bx + c = 0)의 풀이 과정"},{sub:"수학",q:"이차함수 (y = ax² + bx + c)의 풀이 과정"},
+ {sub:"영어",q:"영어 문장의 5형식"},{sub:"영어",q:"8품사의 종류와 역할"},
+ {sub:"영어",q:"To 부정사(Infinitive)"},{sub:"영어",q:"동명사(Gerund)"}];
+SV.META_CONF=["완벽함","헷갈림","모름","미작성"];
+SV.META_SELF=[{id:"ability",q:"잘하는 것 (남들보다 빨리 배우거나 칭찬받았던 일) 1~3"},{id:"interest",q:"좋아하는 것 (시간 가는 줄 모르고 몰입하는 활동) 1~3"},
+ {id:"dreamJobs",q:"하고 싶은 직업 1~3순위"},{id:"weakMath",q:"다시 공부해야 할 수학 개념"},{id:"weakEng",q:"다시 공부해야 할 영어 개념"}];
+
+/* ---------- 7. 학생 심층 프로파일링 (SDPA) ---------- */
+SV.SDPA=[
+ {p:"몰입과 재능",n:1,q:"최근 6개월 동안 3시간 이상 완전히 몰입했던 활동"},
+ {p:"몰입과 재능",n:2,q:"직접 검색창에 단어를 쳐서 찾아보는 주제"},
+ {p:"몰입과 재능",n:3,q:"부모님 간섭 없이 100만 원을 자유롭게 쓴다면 무엇을 사겠나"},
+ {p:"몰입과 재능",n:4,q:"친구들은 어렵다는데 '이게 왜 어려워?'라고 느껴진 상황"},
+ {p:"몰입과 재능",n:5,q:"'그냥 한 건데…' 했지만 남들이 대단하다고 칭찬한 능력"},
+ {p:"몰입과 재능",n:6,q:"조별 과제나 동아리 활동 시 주로 맡는 역할"},
+ {p:"몰입과 재능",n:7,q:"직접 만들어 보거나 분석해서 정리해 본 경험"},
+ {p:"몰입과 재능",n:8,q:"새로운 것을 배울 때 남들보다 습득이 빨랐던 분야"},
+ {p:"내면",n:9,q:"친구를 보며 패배감·열등감을 느껴 계속 생각났던 상황",private:true},
+ {p:"내면",n:10,q:"'우리 집은(나는) 왜 이럴까?' 불공평하다고 느낀 순간",private:true},
+ {p:"내면",n:11,q:"가장 지워버리고 싶은 기억과 그때 느낀 감정",private:true},
+ {p:"내면",n:12,q:"들었을 때 가장 화가 나거나 기분 나쁜 말",private:true},
+ {p:"내면",n:13,q:"학교나 일상생활에서 가장 피하고 싶은 상황",private:true},
+ {p:"내면",n:14,q:"부모님과 대화할 때 가장 답답하거나 벽이 느껴지는 주제",private:true},
+ {p:"내면",n:15,q:"'이렇게 살게 될까 봐 무섭다'는 최악의 시나리오",private:true},
+ {p:"내면",n:16,q:"내가 생각하는 '안정적인 삶'"},
+ {p:"비전과 가치",n:17,q:"실패 확률 0%, 돈도 무한대라면 직업으로 삼고 싶은 일"},
+ {p:"비전과 가치",n:18,q:"롤모델과 그 이유"},
+ {p:"비전과 가치",n:19,q:"세상에 무엇을 남긴 사람으로 기억되고 싶은가"},
+ {p:"비전과 가치",n:20,q:"일하고 싶은 공간"},
+ {p:"비전과 가치",n:21,q:"가슴이 뛰거나 관심이 가는 키워드 3가지",kw:["돈","권력","명예","창조","봉사","분석","경쟁","안정","자유","정의","인기","아름다움","건강","기술"]},
+ {p:"비전과 가치",n:22,q:"'이렇게 바꾸면 좋을 텐데' 생각한 사회 분야"},
+ {p:"비전과 가치",n:23,q:"원하는 직업을 갖는 데 가장 부족하다고 생각하는 것 (성적 제외)"},
+ {p:"비전과 가치",n:24,q:"대학에 가고 싶은 '진짜 이유' 3가지"},
+ {p:"비전과 가치",n:25,q:"10년 뒤의 나에게 쓰는 한 문장"}
+];
+SV.KW_SYS={돈:"s_alert",권력:"s_self",명예:"s_control",창조:"s_curious",봉사:"s_bond",분석:"s_insight",경쟁:"s_drive",안정:"s_focus",자유:"s_curious",정의:"s_challenge",인기:"s_drive",아름다움:"s_flow",건강:"s_flow",기술:"s_flow"};
+
+/* ---------- 8. 기초 설문 (학부모) ---------- */
+SV.BASIC_P=[
+  {id:"sleep",  q:"자녀의 평소 수면 및 생활 패턴", opts:["아침형 (일찍 기상)","저녁형 (늦게 기상)","불규칙함 (매일 다름)"]},
+  {id:"energy", q:"자녀의 기초 체력(에너지) 수준", opts:["매우 강함 (철인)","보통","약함 (쉽게 지침)"]},
+  {id:"stress", q:"자녀의 스트레스/감정 반응", opts:["둔감한 편 (잘 잊어버림)","속으로 삭히는 편 (내성적)","짜증이나 화를 바로 냄 (표출)","예민하게 오래감"]},
+  {id:"phone",  q:"스마트폰 사용 관련 갈등", opts:["거의 없음 (자율 관리)","가끔 잔소리하는 정도","매일 전쟁 치름 (통제 불가)"]},
+  {id:"hope",   q:"학부모님이 희망하시는 자녀의 진로(직업/학과)", text:true},
+  {id:"childDream",q:"현재 자녀가 원한다고 말하는 진로 (자녀의 꿈)", text:true},
+  {id:"action", q:"자녀가 그 꿈을 이루기 위해 집에서 보여주는 행동 (중복 가능)", multi:true, opts:["스스로 관련 책이나 영상을 찾아보며 공부한다 (실행형)","말로만 하고 실제로는 게임/유튜브 등 딴짓을 한다 (말만 앞서는 형)","시키는 학원 숙제만 간신히 한다 (수동형)","아직 구체적인 행동은 없다"]},
+  {id:"talent", q:"부모님이 보시기에 자녀의 '진짜 재능(강점)'", text:true},
+  {id:"grade",  q:"자녀의 현재 성적 위치 (객관적)", opts:["최상위권","상위권","중위권","하위권"]},
+  {id:"concern",q:"현재 가장 큰 걱정거리나 갈등 요인 (중복 가능)", multi:true, opts:["성적 부진","스마트폰/게임 중독","의욕 없음(무기력)","부모와의 소통 단절","사춘기 반항","친구 관계"]},
+  {id:"goal",   q:"이번 컨설팅을 통해 꼭 해결하고 싶은 1순위", opts:["자녀에게 맞는 명확한 진로/적성 찾기","현실적인 대학/고교 진학 목표 설정","학습 동기 부여 및 멘탈 관리","구체적인 공부법 및 스케줄링"]},
+  // v2 추가
+  {id:"timeSrc",add:true, q:"자녀의 출생 시간 확인 근거", opts:["출생증명서·산모수첩 기록","기억 (거의 정확)","기억 (대략)","모름"]},
+  {id:"siblings",add:true, q:"형제 관계 (예: 2남 중 첫째)", text:true},
+  {id:"carer",  add:true, q:"주 양육자와 함께 보내는 시간 (평일 기준)", opts:["하루 3시간 이상","1~3시간","1시간 미만"]}
+];
+
+/* ---------- 9. 학부모 심층 관찰 (PDPA) ---------- */
+SV.PDPA=[
+ {p:"관찰",n:1,q:"미취학 시기, 혼자서 가장 오랫동안 집중해서 놀던 행동"},
+ {p:"관찰",n:2,q:"최근 1~2년 사이, 밤을 새우거나 밥을 잊을 정도로 몰입하는 활동"},
+ {p:"관찰",n:3,q:"타인에게 '감각 있다'고 칭찬받은 분야"},
+ {p:"관찰",n:4,q:"용돈을 받으면 주로 어디에 쓰는지"},
+ {p:"관찰",n:5,q:"가족들과 다르게 기발하거나 야무지게 해결한 경험"},
+ {p:"관찰",n:6,q:"어릴 때부터 유난히 빨리 배운 영역"},
+ {p:"심리",n:7,q:"성장하면서 가장 크게 상처받았을 것 같은 사건",private:true},
+ {p:"심리",n:8,q:"자녀가 가장 감추고 싶어 하는 약점(콤플렉스)",private:true},
+ {p:"심리",n:9,q:"갑자기 화를 내거나 문을 닫게 되는 주제",private:true},
+ {p:"심리",n:10,q:"'우리 집은 왜 못 해줘?'라며 결핍을 호소한 것",private:true},
+ {p:"심리",n:11,q:"대화할 때 가장 자주 부딪히거나 단절된 주제",private:true},
+ {p:"부모의 마음",n:12,q:"부모님을 잠 못 들게 하는 최악의 시나리오",private:true},
+ {p:"부모의 마음",n:13,q:"'내 아이가 저 아이보단 잘했으면' 하는 비교 대상과 이유",private:true},
+ {p:"부모의 마음",n:14,q:"'그때 이 선택을 했더라면' 하고 후회되는 미련",private:true},
+ {p:"부모의 마음",n:15,q:"성인이 되었을 때 갖췄으면 하는 최소한의 기준"},
+ {p:"부모의 마음",n:16,q:"자녀의 자립 능력에 대한 냉정한 평가",opts:["스스로 앞가림 가능하다","로드맵을 짜주지 않으면 실패한다"]},
+ {p:"미래와 지원",n:17,q:"자녀의 '기질'만 봤을 때 가장 행복하게 잘할 것 같은 직업"},
+ {p:"미래와 지원",n:18,q:"자녀가 하겠다고 하면 말리고 싶은 직업과 이유"},
+ {p:"미래와 지원",n:19,q:"자녀의 목표 대학/학과와 부모님 기대의 일치 여부"},
+ {p:"미래와 지원",n:20,q:"자녀의 입시 성공을 위해 준비된 지원"}
+];
+
+/* ---------- 설문 사용 연령 안내 ---------- */
+SV.AGE_GUIDE=[
+ {stage:"유치원 ~ 초2",use:"학부모 기초 · 부모 관찰 체크리스트(유아·초등용) · PDPA",skip:"MBTI·기질·홀랜드 자기보고 검사는 생략 (출생정보 기반 예상치 사용)"},
+ {stage:"초3 ~ 초6",use:"학부모 기초 · 부모 관찰 체크리스트 · PDPA · 학생 성향 검사(부모와 함께)",skip:"기질 81문항·메타인지는 선택"},
+ {stage:"중1 이상",use:"전체 설문 (학생 9종 + 학부모 2종 + 부모 관찰 체크리스트)",skip:""}
+];
+
+W.SURVEY_DATA=SV;
+})(window.WAI);
+
+</script>
+<script>
+/* ============================================================
+   wai-survey.js — 와이튜브 설문지 입력 · 채점 · 리포트 페이지
+   - 설문 응답(survey)을 받아 MBTI·애니어그램·홀랜드·메타인지를 채점
+   - 채점 결과는 '실제 검사'로 리포트에 반영 (inp.actual)
+   - 학부모용 페이지와 상담사 전용 페이지(학생 내면 응답 원문)를 분리
+   ============================================================ */
+(function(W){
+const SV=W.SURVEY_DATA;
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const has=v=>v!=null&&v!==""&&!(Array.isArray(v)&&!v.length);
+
+/* ================= 채점 ================= */
+function scoreMBTI(ans, selfType){
+  if(!ans||ans.filter(Boolean).length<20) return null;
+  const out={type:"",pct:{},counts:{},ties:[],answered:ans.filter(Boolean).length};
+  SV.MBTI_PARTS.forEach((P,k)=>{ const seg=ans.slice(k*10,k*10+10); const a=seg.filter(x=>x==="A").length, b=seg.filter(x=>x==="B").length;
+    const [L,R]=P.axis; out.counts[L]=a; out.counts[R]=b; out.pct[L]=a+b?Math.round(a/(a+b)*100):50; out.pct[R]=100-out.pct[L];
+    let ch= a>b?L : b>a?R : null;
+    if(!ch){ const sl=selfType&&selfType.length===4?selfType[k]:null; ch=(sl===L||sl===R)?sl:L; out.ties.push({axis:L+"/"+R, pick:ch, by:sl===ch?"본인이 적은 MBTI":"기본값"}); }
+    out.type+=ch; });
+  return out;
+}
+function scoreEnnea(ans){
+  if(!ans||ans.filter(x=>x>=1).length<40) return null;
+  const sum={},n={}; for(let t=1;t<=9;t++){sum[t]=0;n[t]=0;}
+  ans.forEach((v,i)=>{ if(v>=1&&v<=5){ const t=SV.ENNEA_KEY[i]; sum[t]+=v; n[t]++; } });
+  const avg={}; for(let t=1;t<=9;t++) avg[t]=n[t]?Math.round(sum[t]/n[t]*100)/100:0;
+  const order=Object.keys(avg).map(Number).sort((a,b)=>avg[b]-avg[a]||a-b);
+  const main=order[0]; const L=main===1?9:main-1, R=main===9?1:main+1; const wing=avg[L]>avg[R]?L:R;
+  const tie=avg[order[0]]===avg[order[1]];
+  return {main, wing, avg, order, tie, second:order[1], answered:ans.filter(x=>x>=1).length};
+}
+function scoreHolland(ans){
+  if(!ans) return null; const sc={}; let any=0;
+  SV.HOLLAND.forEach(H=>{ const a=ans[H.c]||[]; sc[H.c]=a.filter(x=>x===1).length; any+=a.filter(x=>x===0||x===1).length; });
+  if(any<30) return null;
+  const order=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]||"RIASEC".indexOf(a)-"RIASEC".indexOf(b));
+  const ties=[]; for(let i=0;i<5;i++) if(sc[order[i]]===sc[order[i+1]]&&i<3) ties.push(order[i]+"="+order[i+1]);
+  return {scores:sc, order, code:order.slice(0,3).join(""), ties, total:Object.values(sc).reduce((a,b)=>a+b,0)};
+}
+function scoreMeta(conf){
+  if(!conf||!conf.some(Boolean)) return null;
+  const c={완벽함:0,헷갈림:0,모름:0,미작성:0}; const weak=[];
+  SV.META.forEach((m,i)=>{ const v=conf[i]||"미작성"; c[v]=(c[v]||0)+1; if(v!=="완벽함") weak.push(m.sub+" · "+m.q.replace(/의 풀이 과정$/,"")+" ("+v+")"); });
+  return {counts:c, weak, score:Math.round((c.완벽함*2+c.헷갈림)/(SV.META.length*2)*100)};
+}
+function score(s){
+  if(!s) return null;
+  const mb=scoreMBTI(s.mbti, s.selfMbti), en=scoreEnnea(s.ennea), ho=scoreHolland(s.holland), me=scoreMeta(s.metaConf);
+  return {mbti:mb, ennea:en, holland:ho, meta:me};
+}
+/* 리포트용 '실제 검사' 값 */
+function toActual(s){
+  const sc=score(s); if(!sc) return {};
+  const a={}; if(sc.mbti) a.mbti=sc.mbti.type; if(sc.ennea){ a.ennea=sc.ennea.main; a.wing=sc.ennea.wing; } if(sc.holland) a.holland=sc.holland.code; return a;
+}
+
+/* ================= 일치·상담 포인트 ================= */
+const norm=t=>String(t||"").replace(/\s+/g,"").replace(/[()（）]/g,"");
+function sameJob(a,b){ a=norm(a); b=norm(b); if(!a||!b) return null; return a.includes(b)||b.includes(a); }
+function flags(s, sc){
+  const B=s.basicS||{}, P=s.basicP||{}, f=[];
+  if(has(B.dream)&&has(P.hope)&&sameJob(B.dream,P.hope)===false) f.push(["진로 기대 차이",`학생 희망 '${B.dream}' · 학부모 희망 '${P.hope}'. 학생이 생각하는 부모 기대: '${B.parentHope||"-"}'.`]);
+  if(B.why==="돈/명예/멋있어 보여서") f.push(["진로 동기","희망 진로의 이유가 '돈/명예/멋있어 보여서'입니다. 직업의 실제 하루·필요 역량을 함께 확인해 보세요."]);
+  if(B.selfStudy==="0~1시간 미만") f.push(["자기주도 학습","하루 자기주도 학습이 1시간 미만입니다. 학습 루틴 설계가 우선입니다."]);
+  if(B.understand&&/반은|하나도/.test(B.understand)) f.push(["수업 이해도",`스스로 '${B.understand}'고 답했습니다.`]);
+  if(B.grade&&P.grade&&B.grade!==P.grade) f.push(["성적 인식 차이",`학생 '${B.grade}' · 학부모 '${P.grade}'.`]);
+  if(B.stress&&/속앓이|예민/.test(B.stress)) f.push(["감정 처리",`스트레스를 '${B.stress.replace(/ \(.*\)/,"")}' 방식으로 처리합니다. 감정을 말로 꺼낼 시간을 따로 만들어 주세요.`]);
+  if(B.energy&&/약함/.test(B.energy)) f.push(["체력","평소 체력이 약하다고 답했습니다. 공부량보다 컨디션 관리 계획이 먼저입니다."]);
+  if((B.stressSrc||[]).includes("부모님 갈등")) f.push(["가정 내 스트레스","스트레스 원인에 '부모님 갈등'을 체크했습니다. (상담사 전용)"]);
+  if(sc&&sc.mbti&&s.selfMbti&&s.selfMbti!==sc.mbti.type) f.push(["MBTI 차이",`본인이 적은 MBTI '${s.selfMbti}' · 와이튜브 검사 '${sc.mbti.type}'.`]);
+  if(sc&&sc.mbti&&sc.mbti.ties.length) f.push(["MBTI 경계",sc.mbti.ties.map(t=>`${t.axis} 동점 → ${t.pick} (${t.by})`).join(", ")]);
+  if(sc&&sc.meta&&sc.meta.weak.length) f.push(["학습 구멍",sc.meta.weak.slice(0,6).join(" · ")]);
+  if(sc&&sc.holland&&sc.holland.ties.length) f.push(["홀랜드 동점",sc.holland.ties.join(", ")+" (2·3순위 해석 시 함께 보기)"]);
+  (s.notes||[]).forEach(n=>f.push(["입력 메모",n]));
+  return f;
+}
+
+/* ================= 리포트 페이지 ================= */
+function bar(label, v, max, color, right){ const w=max?Math.round(v/max*100):0; return `<div class="sv-bar"><span>${label}</span><i><b style="width:${w}%;background:${color||"var(--ink)"}"></b></i><em>${right!=null?right:v}</em></div>`; }
+function mbtiBlock(mb, self, predicted){
+  const pairs=[["E","I","외향","내향"],["S","N","감각","직관"],["T","F","사고","감정"],["J","P","판단","인식"]];
+  return `<div class="sv-mbti">${pairs.map(([a,b,an,bn])=>{ const pa=mb.pct[a]; const on=mb.type.includes(a)?a:b;
+    return `<div class="sv-ax"><span class="${on===a?"on":""}">${a} ${an}</span><div class="sv-track"><i style="width:${pa}%"></i></div><span class="${on===b?"on":""}">${bn} ${b}</span><em>${mb.counts[a]} : ${mb.counts[b]}</em></div>`; }).join("")}
+  </div><p class="small">와이튜브 검사 <b>${mb.type}</b>${self?` · 본인이 적은 MBTI <b>${esc(self)}</b>`:""}${predicted?` · 출생정보 기반 예상 <b>${predicted}</b>`:""}${mb.ties.length?` · <b>${mb.ties.map(t=>t.axis).join(", ")} 동점</b>(${mb.ties.map(t=>t.pick+" 선택: "+t.by).join(", ")})`:""}</p>`;
+}
+function testsPage(frame, s, sc, ctx){
+  const E=W.ENNEA, H=W.HOLLAND; const parts=[];
+  if(sc.mbti) parts.push(`<div class="box"><small>MBTI 성향 검사 (40문항)</small>${mbtiBlock(sc.mbti, s.selfMbti, ctx.predMbti)}</div>`);
+  if(sc.ennea){ const en=sc.ennea, mx=5;
+    parts.push(`<div class="box"><small>성격 기질 검사 · 애니어그램 (81문항, 유형별 평균 1~5점)</small>
+    <div class="two"><div>${en.order.map(t=>bar(t+"번 "+(E[t]?E[t].name:""), en.avg[t], mx, t===en.main?"var(--ink)":"#9fb3ad", en.avg[t].toFixed(1))).join("")}</div>
+    <div><p><b>${en.main}w${en.wing} · ${E[en.main].name}</b></p><p class="small">${esc(E[en.main].motive)}</p>${en.tie?`<p class="small"><b>1·2순위 동점</b> (${en.order[0]}번·${en.order[1]}번) — 상담에서 두 유형을 함께 확인하세요.</p>`:`<p class="small">2순위 ${en.second}번 ${E[en.second].name}</p>`}</div></div></div>`); }
+  if(sc.holland){ const ho=sc.holland, mx=10;
+    parts.push(`<div class="box"><small>홀랜드 진로 적성 검사 (60문항, 유형별 10점 만점)</small>
+    <div class="two"><div>${"RIASEC".split("").map(c=>bar(c+" "+H[c].name, ho.scores[c], mx, ho.code.includes(c)?"var(--gold)":"#d9c9a6")).join("")}</div>
+    <div><p><b>진로 코드 ${ho.code}</b>${ho.ties.length?` <small>(${ho.ties.join(", ")} 동점)</small>`:""}</p>${ho.code.split("").map(c=>`<p class="small"><b>${c} ${H[c].name}</b> ${H[c].desc}</p>`).join("")}<p class="small">좋다고 답한 활동 합계 ${ho.total}개 / 60개${ho.total<=15?" — 전반적으로 흥미 표현이 적은 편이라 순위보다 '좋다'고 한 활동 자체를 보세요.":""}</p></div></div></div>`); }
+  return frame("WAITUBE 검사","와이튜브 검사 결과",`<p class="small">학생이 직접 답한 와이튜브 설문 검사 결과입니다. 아래 결과는 리포트의 MBTI·애니어그램·홀랜드 '실제 검사' 값으로 쓰였습니다.</p>${parts.join("")}`);
+}
+function nowPage(frame, s, sc, ctx){
+  const B=s.basicS||{}, P=s.basicP||{}, D=s.sdpa||{}, Q=s.pdpa||{}, MS=s.metaSelf||{};
+  const cmp=(k,a,b)=>`<tr><td>${k}</td><td>${esc(a||"-")}</td><td>${esc(b||"-")}</td></tr>`;
+  const short=v=>String(v||"").replace(/ \(.*\)$/,"");
+  const job=[["학생이 희망하는 진로",B.dream],["희망 이유",B.why],["진로 결정 기준",B.crit],["학생이 느끼는 부모님 기대",B.parentHope],["학부모 희망 진로",P.hope],["부모님이 본 자녀의 꿈",P.childDream],["꿈을 위한 집에서의 행동 (부모 관찰)",(P.action||[]).map(short).join(", ")],["실패 0%라면 하고 싶은 일",norm(D[17])!==norm(B.dream)?D[17]:""],["하고 싶은 직업 1~3순위",MS.dreamJobs]].filter(x=>has(x[1]));
+  const match=has(B.dream)&&has(P.hope)? sameJob(B.dream,P.hope) : null;
+  const life=[["생활 패턴",short(B.sleep),short(P.sleep)],["체력",short(B.energy),short(P.energy)],["스트레스 반응",short(B.stress),short(P.stress)],["성적 위치",B.grade,P.grade]].filter(x=>x[1]||x[2]);
+  const me=sc.meta;
+  const kw=D[21]||[];
+  const strong=[["학생이 말한 잘하는 것",MS.ability],["학생이 말한 좋아하는 것",MS.interest],["최근 몰입한 활동",D[1]],["직접 찾아보는 주제",D[2]],["조별 활동 역할",D[6]],["습득이 빨랐던 분야",D[8]],["부모님이 본 재능",P.talent],["어릴 때 오래 집중한 놀이",Q[1]],["유난히 빨리 배운 영역",Q[6]]].filter(x=>has(x[1]));
+  return frame("설문 종합","설문으로 본 지금의 나",`
+  <div class="sv-tight"><div class="two"><div><h3>진로 생각</h3>${W.kvRows(job.map(([k,v])=>[k,esc(v)]))}
+    ${match===false?`<p class="small sv-warn">학생과 학부모의 희망 진로가 다릅니다. 두 진로가 공통으로 요구하는 역량부터 함께 찾아보세요.</p>`:match?`<p class="small">학생과 학부모의 희망 진로가 같은 방향입니다.</p>`:""}</div>
+  <div><h3>생활 리듬 · 학생 vs 부모 관찰</h3><table class="grid"><thead><tr><th></th><th>학생</th><th>학부모</th></tr></thead><tbody>${life.map(x=>cmp(...x)).join("")}</tbody></table>
+    ${W.kvRows([["집중 잘 되는 시간",esc(short(B.golden)||"-")],["하루 수면",esc(B.sleepH?B.sleepH+"시간":"-")],["자기주도 학습",esc(B.selfStudy||"-")],["수업 이해도",esc(B.understand||"-")],["스트레스 원인",esc((B.stressSrc||[]).filter(x=>x!=="부모님 갈등").join(", ")||"-")],["공부 방해 요소",esc((B.distract||[]).join(", ")||"-")]])}</div></div>
+  <div class="two"><div><h3>강점과 몰입</h3>${W.kvRows(strong.map(([k,v])=>[k,esc(v)]))}
+    ${kw.length?`<p><b>가슴이 뛰는 키워드</b> ${kw.map(k=>`<span class="chip">${esc(k)}</span>`).join(" ")}</p>`:""}</div>
+  <div><h3>학습 메타인지</h3>${me?`<p>개념 설명 8문항 중 <b>완벽 ${me.counts.완벽함}</b> · 헷갈림 ${me.counts.헷갈림} · 모름 ${me.counts.모름} · 미작성 ${me.counts.미작성}</p>
+    ${me.weak.length?`<p class="small"><b>다시 볼 개념</b> ${esc(me.weak.join(" · "))}</p>`:""}`:`<p class="small">메타인지 진단지는 입력되지 않았습니다.</p>`}
+    ${has(MS.weakMath)||has(MS.weakEng)?W.kvRows([["학생이 꼽은 수학 구멍",esc(MS.weakMath||"-")],["학생이 꼽은 영어 구멍",esc(MS.weakEng||"-")]]):""}
+    ${has(B.likeSub)||has(B.hateSub)?W.kvRows([["좋아하는 과목",esc(B.likeSub||"-")],["싫어하는 과목",esc(B.hateSub||"-")]]):""}</div></div>
+  </div>${has(D[25])?`<aside class="note"><b>10년 뒤의 나에게</b><div>“${esc(D[25])}”</div></aside>`:""}
+  `);
+}
+function counselPage(frame, s, sc){
+  const D=s.sdpa||{}, Q=s.pdpa||{};
+  const priv=SV.SDPA.filter(x=>x.private&&has(D[x.n])).map(x=>[x.n+". "+x.q, esc(D[x.n])]);
+  const ppriv=SV.PDPA.filter(x=>(x.private||x.n>=12)&&has(Q[x.n])).map(x=>[x.n+". "+x.q, esc(Array.isArray(Q[x.n])?Q[x.n].join(", "):Q[x.n])]);
+  const other=SV.SDPA.filter(x=>!x.private&&has(D[x.n])&&![1,2,6,8,17,21,25].includes(x.n)).map(x=>[x.n+". "+x.q, esc(Array.isArray(D[x.n])?D[x.n].join(", "):D[x.n])]);
+  const fl=flags(s,sc);
+  const intro=`<p class="small">학생이 '누구의 눈치도 보지 말고' 적은 내면 응답과 학부모 심층 응답 원문입니다. 학부모용 PDF에는 들어가지 않습니다.</p>`;
+  const p1=frame("APPENDIX · 상담사 전용","설문 상담 포인트 (학부모 전달 금지)",`${intro}
+  <h3>자동 상담 포인트</h3>${fl.length?`<table class="grid"><tbody>${fl.map(([k,v])=>`<tr><td style="width:24%"><b>${k}</b></td><td>${esc(v)}</td></tr>`).join("")}</tbody></table>`:"<p class='small'>특이 사항 없음</p>"}
+  ${other.length?`<h3>학생 기타 응답</h3><div class="sv-tight">${W.kvRows(other)}</div>`:""}`,{cls:"appendix"});
+  const p2=frame("APPENDIX · 상담사 전용","학생 내면 · 학부모 심층 응답 원문 (학부모 전달 금지)",`<div class="sv-tight"><div class="two"><div><h3>학생 내면 (SDPA)</h3>${priv.length?W.kvRows(priv):"<p class='small'>응답 없음</p>"}</div>
+  <div><h3>학부모 심층 (PDPA)</h3>${ppriv.length?W.kvRows(ppriv):"<p class='small'>응답 없음</p>"}</div></div></div>`,{cls:"appendix"});
+  return p1+p2;
+}
+W.kvRows=rows=>`<table class="kv">${rows.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>`;
+function reportPages(s, frame, ctx){
+  if(!s) return {main:"",counsel:""}; const sc=score(s); ctx=ctx||{};
+  const main=(sc.mbti||sc.ennea||sc.holland?testsPage(frame,s,sc,ctx):"")+nowPage(frame,s,sc,ctx);
+  return {main, counsel:counselPage(frame,s,sc)};
+}
+
+/* ================= 입력 화면 ================= */
+let S=null; // 현재 편집 중인 설문
+const $=id=>document.getElementById(id);
+function blank(){ return {basicS:{},basicP:{},mbti:Array(40).fill(null),ennea:Array(81).fill(null),holland:{R:Array(10).fill(null),I:Array(10).fill(null),A:Array(10).fill(null),S:Array(10).fill(null),E:Array(10).fill(null),C:Array(10).fill(null)},metaConf:Array(8).fill(null),metaAns:Array(8).fill(""),metaSelf:{},sdpa:{},pdpa:{},selfMbti:"",notes:[]}; }
+function radio(name,opts,val){ return `<span class="sv-opts">${opts.map((o,i)=>`<label><input type="radio" name="${name}" value="${esc(o)}" ${val===o?"checked":""}><span>${esc(o)}</span></label>`).join("")}</span>`; }
+function checks(name,opts,vals){ vals=vals||[]; return `<span class="sv-opts">${opts.map(o=>`<label><input type="checkbox" name="${name}" value="${esc(o)}" ${vals.includes(o)?"checked":""}><span>${esc(o)}</span></label>`).join("")}</span>`; }
+function qRow(prefix, q, val){
+  const name=prefix+"."+q.id; let ctl;
+  if(q.text) ctl=`<input type="text" data-k="${name}" value="${esc(val||"")}">`;
+  else if(q.multi) ctl=checks(name,q.opts,val); else ctl=radio(name,q.opts,val);
+  return `<div class="sv-q${q.add?" sv-add":""}"><div>${esc(q.q)}${q.add?' <em class="sv-new">v2 추가</em>':""}</div>${ctl}</div>`;
+}
+const TABS=[["basic","기초(학생)"],["mbti","성향 40"],["ennea","기질 81"],["holland","홀랜드 60"],["meta","메타인지"],["sdpa","SDPA"],["parent","학부모 기초"],["pdpa","PDPA"],["result","채점 결과"]];
+function tabHTML(t){
+  if(t==="basic"){ let sec=""; return `<p class="hint">이름·성별·생년월일시는 왼쪽 '기본 정보' 칸에 넣어 주세요. 학생이 적은 MBTI는 아래 칸에 넣으면 성향 검사 동점일 때 참고합니다.</p>
+    <div class="sv-q"><div>학생이 적은 MBTI</div><input type="text" data-k="selfMbti" maxlength="4" value="${esc(S.selfMbti)}" style="text-transform:uppercase;max-width:120px"></div>`+
+    SV.BASIC_S.map(q=>{ const h=q.sec!==sec?`<h5>${q.sec}</h5>`:""; sec=q.sec; return h+qRow("basicS",q,S.basicS[q.id]); }).join(""); }
+  if(t==="parent") return `<p class="hint">학부모 기초 설문. 부모 관찰 체크리스트(30문항)는 왼쪽 '부모 관찰 체크리스트'에 입력합니다.</p>`+SV.BASIC_P.map(q=>qRow("basicP",q,S.basicP[q.id])).join("");
+  if(t==="mbti") return `<p class="hint">각 문항에서 학생이 고른 쪽(A 왼쪽 / B 오른쪽)을 누르세요.</p>`+SV.MBTI_PARTS.map((P,k)=>`<h5>PART ${k+1} · ${P.name} (A=${P.axis[0]} / B=${P.axis[1]})</h5>`+P.items.map((it,i)=>{ const idx=k*10+i, v=S.mbti[idx];
+    return `<div class="sv-ab"><b>${i+1}</b><label class="${v==="A"?"on":""}"><input type="radio" name="mb${idx}" value="A" ${v==="A"?"checked":""}><span>${esc(it[0])}</span></label><label class="${v==="B"?"on":""}"><input type="radio" name="mb${idx}" value="B" ${v==="B"?"checked":""}><span>${esc(it[1])}</span></label></div>`; }).join("")).join("");
+  if(t==="ennea") return `<p class="hint">1 전혀 아니다 · 3 보통 · 5 매우 그렇다. 두 칸에 표시했거나 비운 문항은 비워 두고 아래 메모에 적어 주세요.</p>`+SV.ENNEA_ITEMS.map((q,i)=>`<div class="sv-lk"><b>${i+1}</b><span>${esc(q.replace(/^나는 /,""))}</span><span class="sv-five">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="en${i}" value="${v}" ${S.ennea[i]===v?"checked":""}><span>${v}</span></label>`).join("")}</span></div>`).join("");
+  if(t==="holland") return `<p class="hint">좋다(1) / 싫다(0)</p>`+SV.HOLLAND.map(H=>`<h5>${H.c} · ${H.name}</h5>`+H.items.map((q,i)=>{ const v=S.holland[H.c][i]; return `<div class="sv-lk"><b>${i+1}</b><span>${esc(q)}${H.fix&&H.fix[i]?' <em class="sv-new">v2 교체</em>':""}</span><span class="sv-five">${[[1,"좋다"],[0,"싫다"]].map(([x,l])=>`<label><input type="radio" name="ho${H.c}${i}" value="${x}" ${v===x?"checked":""}><span>${l}</span></label>`).join("")}</span></div>`; }).join("")).join("");
+  if(t==="meta") return `<p class="hint">개념 설명 테스트의 '설명 확신도'를 고르세요. 답안은 선택 입력입니다.</p>`+SV.META.map((m,i)=>`<div class="sv-q"><div>${m.sub} ${i%4+1}. ${esc(m.q)}</div>${radio("meta"+i,SV.META_CONF,S.metaConf[i])}<input type="text" data-k="metaAns.${i}" placeholder="학생 답안 요약 (선택)" value="${esc(S.metaAns[i]||"")}"></div>`).join("")+
+    `<h5>진로 적성 자기 분석</h5>`+SV.META_SELF.map(q=>`<div class="sv-q"><div>${esc(q.q)}</div><input type="text" data-k="metaSelf.${q.id}" value="${esc(S.metaSelf[q.id]||"")}"></div>`).join("");
+  if(t==="sdpa") return `<p class="hint">자물쇠 표시 문항은 상담사 전용 페이지에만 나옵니다.</p>`+SV.SDPA.map(x=> x.kw? `<div class="sv-q"><div>${x.n}. ${esc(x.q)}</div>${checks("sdpa.21",x.kw,S.sdpa[21])}</div>` :
+    `<div class="sv-q"><div>${x.n}. ${esc(x.q)}${x.private?" 🔒":""}</div><input type="text" data-k="sdpa.${x.n}" value="${esc(S.sdpa[x.n]||"")}"></div>`).join("");
+  if(t==="pdpa") return `<p class="hint">자물쇠 표시 문항은 상담사 전용 페이지에만 나옵니다.</p>`+SV.PDPA.map(x=> x.opts? `<div class="sv-q"><div>${x.n}. ${esc(x.q)}</div>${radio("pdpa."+x.n,x.opts,S.pdpa[x.n])}</div>` :
+    `<div class="sv-q"><div>${x.n}. ${esc(x.q)}${x.private||x.n>=12&&x.n<=14?" 🔒":""}</div><input type="text" data-k="pdpa.${x.n}" value="${esc(S.pdpa[x.n]||"")}"></div>`).join("");
+  if(t==="result"){ const sc=score(S); const fl=flags(S,sc);
+    const line=(k,v)=>`<tr><th>${k}</th><td>${v}</td></tr>`;
+    return `<table class="sv-res">${line("MBTI",sc.mbti?`<b>${sc.mbti.type}</b> · E${sc.mbti.counts.E}:I${sc.mbti.counts.I} S${sc.mbti.counts.S}:N${sc.mbti.counts.N} T${sc.mbti.counts.T}:F${sc.mbti.counts.F} J${sc.mbti.counts.J}:P${sc.mbti.counts.P}${sc.mbti.ties.length?" · 동점 "+sc.mbti.ties.map(t=>t.axis+"→"+t.pick).join(","):""}`:"응답 부족 (20문항 이상)")}
+      ${line("애니어그램",sc.ennea?`<b>${sc.ennea.main}w${sc.ennea.wing}</b> · ${sc.ennea.order.slice(0,3).map(t=>t+"번 "+sc.ennea.avg[t].toFixed(2)).join(" / ")} (${sc.ennea.answered}/81)`:"응답 부족 (40문항 이상)")}
+      ${line("홀랜드",sc.holland?`<b>${sc.holland.code}</b> · ${"RIASEC".split("").map(c=>c+sc.holland.scores[c]).join(" ")}${sc.holland.ties.length?" · 동점 "+sc.holland.ties.join(","):""}`:"응답 부족")}
+      ${line("메타인지",sc.meta?`완벽 ${sc.meta.counts.완벽함} · 헷갈림 ${sc.meta.counts.헷갈림} · 모름 ${sc.meta.counts.모름} · 미작성 ${sc.meta.counts.미작성}`:"미입력")}</table>
+      <div class="sv-q"><div>입력 메모 (판독이 애매한 문항 등, 상담사 페이지에 표시)</div><textarea data-k="notesText" rows="3">${esc((S.notes||[]).join("\n"))}</textarea></div>
+      <h5>상담 포인트 미리보기</h5><ul class="sv-fl">${fl.map(([k,v])=>`<li><b>${k}</b> ${esc(v)}</li>`).join("")||"<li>없음</li>"}</ul>
+      <p class="hint">애니어그램 문항→유형 키는 와이튜브 원본 채점표가 없어 Claude가 만든 초안입니다(유형별 9문항). 원본 채점표가 있으면 교체해 주세요.</p>`; }
+  return "";
+}
+function bind(root){
+  root.querySelectorAll("input[type=radio]").forEach(el=>el.addEventListener("change",()=>{ const n=el.name, v=el.value;
+    if(/^mb\d+$/.test(n)){ S.mbti[+n.slice(2)]=v; el.closest(".sv-ab").querySelectorAll("label").forEach(l=>l.classList.toggle("on",l.contains(el))); }
+    else if(/^en\d+$/.test(n)) S.ennea[+n.slice(2)]=+v;
+    else if(/^ho[RIASEC]\d+$/.test(n)) S.holland[n[2]][+n.slice(3)]=+v;
+    else if(/^meta\d+$/.test(n)) S.metaConf[+n.slice(4)]=v;
+    else { const [a,b]=n.split("."); S[a][b]=v; } }));
+  root.querySelectorAll("input[type=checkbox]").forEach(el=>el.addEventListener("change",()=>{ const [a,b]=el.name.split("."); const arr=[...root.querySelectorAll(`input[type=checkbox][name="${el.name}"]:checked`)].map(x=>x.value);
+    S[a][b]=arr; }));
+  root.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("input",()=>{ const k=el.dataset.k;
+    if(k==="selfMbti") S.selfMbti=el.value.toUpperCase().replace(/[^EISNTFJP]/g,"");
+    else if(k==="notesText") S.notes=el.value.split("\n").map(x=>x.trim()).filter(Boolean);
+    else { const [a,b]=k.split("."); if(a==="metaAns") S.metaAns[+b]=el.value; else S[a][b]=el.value; } }));
+}
+let curTab="basic";
+function renderTab(){ const body=$("svBody"); body.innerHTML=tabHTML(curTab); bind(body); body.scrollTop=0;
+  document.querySelectorAll("#svTabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===curTab)); updateCount(); }
+function updateCount(){ const sc=score(S)||{}; $("svStat").textContent=[sc.mbti?"MBTI "+sc.mbti.type:"", sc.ennea?"애니어그램 "+sc.ennea.main+"w"+sc.ennea.wing:"", sc.holland?"홀랜드 "+sc.holland.code:""].filter(Boolean).join(" · ")||"아직 채점할 응답이 부족해요"; }
+function open(){ if(!S) S=blank(); $("svModal").hidden=false; renderTab(); }
+function close(){ $("svModal").hidden=true; if(W.Survey.onChange) W.Survey.onChange(); }
+function get(){ if(!S) return null; const sc=score(S); const filled=Object.keys(S.basicS).length||Object.keys(S.basicP).length||sc&&(sc.mbti||sc.ennea||sc.holland||sc.meta)||Object.keys(S.sdpa).length||Object.keys(S.pdpa).length; return filled? JSON.parse(JSON.stringify(S)) : null; }
+function set(obj){ S=obj? Object.assign(blank(), JSON.parse(JSON.stringify(obj))) : null; if(W.Survey.onChange) W.Survey.onChange(); }
+function init(){
+  const m=document.createElement("div"); m.id="svModal"; m.hidden=true; m.className="sv-modal";
+  m.innerHTML=`<div class="sv-card" role="dialog" aria-label="와이튜브 설문 입력"><header><b>와이튜브 설문 입력</b><span id="svStat"></span><button type="button" id="svClose">닫고 리포트에 반영</button></header>
+  <nav id="svTabs">${TABS.map(([t,l])=>`<button type="button" data-t="${t}">${l}</button>`).join("")}</nav><div id="svBody"></div></div>`;
+  document.body.appendChild(m);
+  m.querySelectorAll("#svTabs button").forEach(b=>b.addEventListener("click",()=>{ curTab=b.dataset.t; renderTab(); }));
+  $("svClose").addEventListener("click",close);
+  m.addEventListener("click",e=>{ if(e.target===m) close(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&!m.hidden) close(); });
+}
+W.Survey={score, toActual, reportPages, flags, open, close, get, set, init, scoreMBTI, scoreEnnea, scoreHolland, onChange:null};
 })(window.WAI);
 
 </script>
@@ -3658,6 +4215,7 @@ function fill(s){
   $("fpquick").value=(s.fp&&s.fp.quick)||""; $("atdL").value=(s.fp&&s.fp.atdL)||""; $("atdR").value=(s.fp&&s.fp.atdR)||"";
   const a=s.actual||{}; $("aMbti").value=a.mbti||""; $("aEn").value=a.ennea||""; $("aWing").value=a.wing||""; $("aHol").value=a.holland||"";
   $("det-fp").open=!!s.fp; $("det-act").open=!!s.actual;
+  if(W.Survey) W.Survey.set(s.survey||null); svStatus();
   setChecklist(s.checklist||null); if(s.ver){ const v=document.querySelector(`input[name="ver"][value="${s.ver}"]`); if(v) v.checked=true; }
 }
 function read(){
@@ -3670,8 +4228,10 @@ function read(){
     base:{y:bd[0],m:bd[1],d:bd[2]}, reportYear:+$("ry").value||bd[0], consultant:$("consultant").value.trim(), memo:$("memo").value.trim(), yongsinOverride:$("ysOv").value||null, yongsinTheory:$("ysTheory").value, yongsinReason:$("ysReason").value.trim(),
     fp: hasFp? {fingers, rc, quick:$("fpquick").value||null, atdL:$("atdL").value, atdR:$("atdR").value} : null,
     actual:{ mbti:$("aMbti").value||null, ennea:+$("aEn").value||null, wing:+$("aWing").value||null, holland:hol.length===3?hol:null },
-    checklist: ckCount()? JSON.parse(JSON.stringify(CK)) : null, ver:ver() };
+    checklist: ckCount()? JSON.parse(JSON.stringify(CK)) : null, ver:ver(), survey: W.Survey? W.Survey.get() : null };
 }
+function svStatus(){ const el=$("svInfo"); if(!el||!W.Survey) return; const s=W.Survey.get(); const sc=s&&W.Survey.score(s);
+  el.textContent= s? "설문 입력됨 · "+([sc.mbti?"MBTI "+sc.mbti.type:"",sc.ennea?"애니어그램 "+sc.ennea.main+"w"+sc.ennea.wing:"",sc.holland?"홀랜드 "+sc.holland.code:""].filter(Boolean).join(" · ")||"기초·서술형 응답") : "아직 입력된 설문이 없어요."; }
 function validate(i){
   if(!i.y||!i.m||!i.d) return "생년월일을 모두 입력해 주세요.";
   const dt=new Date(i.y,i.m-1,i.d); if(dt.getMonth()!==i.m-1) return i.m+"월에는 "+i.d+"일이 없어요. 날짜를 확인해 주세요.";
@@ -3695,16 +4255,19 @@ function run(isSample){
     $("status").textContent=`${inp.name} 리포트(${desc})를 만들었어요${cs?" · 상담사 부록 포함":""}. 'PDF 저장'으로 저장할 수 있어요.`;
   }catch(e){ console.error(e); $("status").textContent="리포트를 만들지 못했어요: "+e.message; }
 }
-function readRaw(){ const i=read(); return {name:i.name,gender:i.gender,y:i.y,m:i.m,d:i.d,time:$("time").value,notime:!i.hasTime,jasi:i.jasi,ry:i.reportYear,bd:$("bd").value,consultant:i.consultant,memo:i.memo,ysOv:i.yongsinOverride||"",ysTheory:i.yongsinTheory,ysReason:i.yongsinReason,fp:i.fp,actual:i.actual,checklist:i.checklist,ver:i.ver}; }
+function readRaw(){ const i=read(); return {name:i.name,gender:i.gender,y:i.y,m:i.m,d:i.d,time:$("time").value,notime:!i.hasTime,jasi:i.jasi,ry:i.reportYear,bd:$("bd").value,consultant:i.consultant,memo:i.memo,ysOv:i.yongsinOverride||"",ysTheory:i.yongsinTheory,ysReason:i.yongsinReason,fp:i.fp,actual:i.actual,checklist:i.checklist,ver:i.ver,survey:i.survey}; }
 function syncYs(){ $("ysReasonWrap").hidden=!$("ysOv").value; }
 document.addEventListener("DOMContentLoaded",async()=>{
   if(W.GATE && !(await W.GATE.ready)) return;
   buildFormExtras(); $("bd").value=today(); $("ry").value=new Date().getFullYear(); buildChecklist(true);
+  if(W.Survey){ W.Survey.init(); W.Survey.onChange=()=>{ svStatus(); if(last) run(false); };
+    $("btnSurvey").addEventListener("click",()=>W.Survey.open());
+    $("svClear").addEventListener("click",()=>{ W.Survey.set(null); $("status").textContent="설문 응답을 비웠어요."; }); svStatus(); }
   ["y","m","d","bd"].forEach(id=>$(id).addEventListener("change",()=>buildChecklist(false)));
   $("ckClear").addEventListener("click",()=>{ setChecklist(null); $("det-chk").open=true; $("status").textContent="체크리스트를 비웠어요."; });
   document.querySelectorAll('input[name="ver"]').forEach(el=>el.addEventListener("change",()=>{ if(last) run(false); }));
   let sampleMode=false;
-  const clearSampleExtras=()=>{ setChecklist(null); W.FINGERS.forEach(f=>{ $("fp_"+f.id).value=""; $("rc_"+f.id).value=""; }); ["fpquick","atdL","atdR","aMbti","aEn","aWing","aHol","memo","ysReason"].forEach(id=>$(id).value=""); $("ysOv").value=""; syncYs(); $("det-fp").open=false; $("det-act").open=false; };
+  const clearSampleExtras=()=>{ setChecklist(null); if(W.Survey) W.Survey.set(null); W.FINGERS.forEach(f=>{ $("fp_"+f.id).value=""; $("rc_"+f.id).value=""; }); ["fpquick","atdL","atdR","aMbti","aEn","aWing","aHol","memo","ysReason"].forEach(id=>$(id).value=""); $("ysOv").value=""; syncYs(); $("det-fp").open=false; $("det-act").open=false; };
   const setSample=k=>{ fill(SAMPLES[k]); run(true); sampleMode=true; };
   ["name","y","m","d"].forEach(id=>$(id).addEventListener("input",()=>{ if(!sampleMode) return; sampleMode=false; clearSampleExtras(); $("status").textContent="새 학생을 입력하고 있어요. 예시 학생의 지문·검사·메모 값은 비웠어요."; }));
   setSample("kid");
