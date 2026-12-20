@@ -157,7 +157,7 @@ document.getElementById('matchForm').addEventListener('submit', (e) => {
 
   // ③-B 용신·희신 그룹 — 내신등급에 맞춰, 개수 제한 없음
   const yongHuiRoles = [{ element: ys.yongsin, role: '용신', priority: 1 }];
-  if (ys.huisin !== ys.yongsin) yongHuiRoles.push({ element: ys.huisin, role: '희신', priority: 2 });
+  if (ys.huisin && ys.huisin !== ys.yongsin) yongHuiRoles.push({ element: ys.huisin, role: '희신', priority: 2 });
   const yongHuiMatch = SajuUnivMap.matchByRoleList(window.UNIVERSITIES_DATA, yongHuiRoles, { gender: selectedGender });
   let yongHuiCandidates = SajuGradeFilter.filterByGrade(yongHuiMatch.recommended, window.realSusiPlacementData, gradeVal);
   yongHuiCandidates = dedupeByUniversity(yongHuiCandidates);
@@ -172,7 +172,7 @@ document.getElementById('matchForm').addEventListener('submit', (e) => {
   document.getElementById('sajuChips').innerHTML = `
     <span class="summary-chip" style="background:${elemChipColor(gwanElem)}">관성 ${gwanElem}</span>
     <span class="summary-chip" style="background:${elemChipColor(ys.yongsin)}">용신 ${ys.yongsin}</span>
-    <span class="summary-chip" style="background:${elemChipColor(ys.huisin)}">희신 ${ys.huisin}</span>
+    <span class="summary-chip" style="background:${elemChipColor(ys.huisin)}">희신 ${ys.huisin || '없음'}</span>
     <span class="summary-chip" style="background:${elemChipColor(ys.gisin)}">병신(비선호) ${ys.gisin}</span>
   `;
 

@@ -90,7 +90,7 @@
   /* ---------- 사주 → 대학 역할(용신·희신·관성) ---------- */
   function roleMap(ys, gwanElem, gender) {
     const list = [{ element: ys.yongsin, role: '용신', priority: 1 }];
-    if (ys.huisin !== ys.yongsin) list.push({ element: ys.huisin, role: '희신', priority: 2 });
+    if (ys.huisin && ys.huisin !== ys.yongsin) list.push({ element: ys.huisin, role: '희신', priority: 2 });
     const map = new Map();
     const res = M().matchByRoleList(root.UNIVERSITIES_DATA, list, { gender }).recommended;
     res.forEach(u => map.set(u.name, u));
@@ -188,7 +188,7 @@
     const stage = S.twelveStage(dayStem, branch);
     const tier = STAGE_TIER[stage];
     let align = '중립', score = { 강: 2, 보통: 1, 약: 0 }[tier];
-    if (elem === ys.yongsin || elem === ys.huisin) { align = '길(용신·희신)'; score += 2; }
+    if (elem === ys.yongsin || (ys.huisin && elem === ys.huisin)) { align = '길(용신·희신)'; score += 2; }
     else if (elem === ys.gisin) { align = '주의(병신)'; score -= 2; }
     return { elem, god10, group5, stage, tier, align, score };
   }

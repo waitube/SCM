@@ -127,7 +127,7 @@
       <div class="elems">
         <span class="echip" style="background:${ELC[dayElem]}">일간 ${S.STEMS[saju.day.stem]}(${dayElem})</span>
         <span class="echip" style="background:${ELC[ys.yongsin]}">용신 ${ys.yongsin}</span>
-        <span class="echip" style="background:${ELC[ys.huisin]}">희신 ${ys.huisin}</span>
+        <span class="echip" style="background:${ELC[ys.huisin]}">희신 ${ys.huisin || '없음'}</span>
         <span class="echip" style="background:${ELC[gwanElem]}">관성 ${gwanElem}</span>
         <span class="echip" style="background:#999">병신 ${ys.gisin}</span>
       </div>`;

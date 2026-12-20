@@ -165,7 +165,7 @@
     const opt = Object.assign({ fourYearOnly: true, includeGisin: true, gender: null }, options || {});
 
     const roleList = [{ element: ys.yongsin, role: '용신', priority: 1 }];
-    if (ys.huisin !== ys.yongsin) roleList.push({ element: ys.huisin, role: '희신', priority: 2 });
+    if (ys.huisin && ys.huisin !== ys.yongsin) roleList.push({ element: ys.huisin, role: '희신', priority: 2 });
     if (ys.gusin !== ys.yongsin && ys.gusin !== ys.huisin) roleList.push({ element: ys.gusin, role: '약신', priority: 3 });
 
     const { recommended, avoid } = matchByRoleList(universities, roleList, {

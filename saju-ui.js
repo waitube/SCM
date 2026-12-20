@@ -69,7 +69,7 @@ function render(saju, name, gender, hasTime){
   const godRow = (labelKo, hanja, elem) => `
     <div style="display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px dashed rgba(138,112,72,.25);">
       <span style="width:70px; font-size:12px; color:var(--ink-soft);">${labelKo} ${hanja}</span>
-      <span class="elem-tag" style="background:${ELEM_COLOR[elem]}">${elem}</span>
+      ${elem ? `<span class="elem-tag" style="background:${ELEM_COLOR[elem]}">${elem}</span>` : `<span style="font-size:12px; color:var(--ink-soft);">없음</span>`}
     </div>`;
   const ysHtml = `
     <div class="elem-bar" style="margin-top:0;">
@@ -94,12 +94,13 @@ function render(saju, name, gender, hasTime){
       ${godRow('약신','藥神', ys.gusin)}
     </div>
     <div class="caption" style="margin-top:10px; text-align:left; font-size:12px; color:var(--ink);">${ys.reason}</div>
+    ${ys.huisinNote ? `<div class="caption" style="margin-top:8px; text-align:left; font-size:12px; color:var(--ink-soft);">🌿 [희신 조정] ${ys.huisinNote}</div>` : ''}
     ${ys.byeongyak ? `<div class="caption" style="margin-top:8px; text-align:left; font-size:12px; color:var(--hwa);">🩹 병약 주의: ${ys.byeongyak.note}</div>` : ''}
     ${ys.johuNote ? `<div class="caption" style="margin-top:8px; text-align:left; font-size:12px; color:var(--ink-soft);">🌡 [조후 참고] ${ys.johuNote}</div>` : ''}
     <div style="margin-top:14px; padding:12px; background:var(--paper); border:1px solid var(--wood); border-radius:2px; text-align:left;">
       <b style="font-size:13px;">결론</b><br>
       <span style="font-size:13px;">용신은 <b style="color:${ELEM_COLOR[ys.yongsin]}">${ys.yongsin}</b>,
-      희신은 <b style="color:${ELEM_COLOR[ys.huisin]}">${ys.huisin}</b>,
+      희신은 ${ys.huisin ? `<b style="color:${ELEM_COLOR[ys.huisin]}">${ys.huisin}</b>` : '<b>없음</b>'},
       병신은 <b style="color:${ELEM_COLOR[ys.gisin]}">${ys.gisin}</b>,
       약신은 <b style="color:${ELEM_COLOR[ys.gusin]}">${ys.gusin}</b> 입니다.</span>
     </div>
