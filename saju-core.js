@@ -23,6 +23,7 @@
      ⑨ 조화 용신 (2026.12.20 확정, 기본값): 왕신이 전체 세력의 45% 이상으로 '너무 왕할 때'만 적용.
         왕신을 극하는 오행이 충분하면(세력 2 이상) 그 오행이 용신, 약하거나 없으면 왕신이 극하는 오행이 용신.
         원칙: 왕한 오행은 병신이거나 병신을 생하는 오행 (설기 오행은 용신으로 쓰지 않음).
+        종격: 너무 왕한데 왕신을 극하는 오행이 원국에 전혀 없으면 왕신을 따름(종왕·종강·종아·종재·종살격, 용신 = 왕신).
         너무 왕하지 않으면 아래 ④·⑦ 등 억부 규칙 그대로. 희신 = 용신을 생하는 오행(너무 왕한 오행이면 교체).
      ④ 신약 + 관성이 최강 오행이면 비겁(일간 오행)을 용신으로 (통관보다 우선)
      ⑤ 서머타임·표준시 변경 보정 (1948~51, 1955~60, 1987~88 서머타임 / 1954.3~1961.8 UTC+8:30)
@@ -384,7 +385,8 @@ function computeYongsin(saju, hasTime){
   if(tooStrong){
     // ---- 조화 용신 (대표님 이론 2026.12.20 확정) — 왕신이 '너무 왕할 때'(전체 세력의 HARMONY_RATIO 이상)만 적용 ----
     //  · 왕신을 극하는 오행이 원국에 충분하면(세력 HARMONY_ENOUGH 이상) 그 오행을 용신으로.
-    //  · 극하는 오행이 약하거나 없으면, 왕신이 극하는 오행을 용신으로 (왕신 = 병신).
+    //  · 극하는 오행이 약하면(0 초과, 2 미만), 왕신이 극하는 오행을 용신으로 (왕신 = 병신).
+    //  · 극하는 오행이 전혀 없으면 종격 — 왕신을 따라 왕신 자체가 용신.
     //  · 원칙: 왕한 오행은 병신이거나 병신을 생하는 오행이어야 한다.
     //      극 용신 → 병신은 설기 오행, 왕신이 그 병신을 생함 / 왕신이 극하는 오행 용신 → 왕신이 곧 병신.
     //    (설기 오행을 용신으로 쓰면 왕신이 병신의 생을 받는 쪽이 되어 원칙에 어긋나므로 용신으로 쓰지 않는다.
@@ -394,15 +396,29 @@ function computeYongsin(saju, hasTime){
     const wangSide = elementRelationGroup(dayElem, wang);
     const geuk = whoControls(wang), target = CONTROLS[wang];
     const enough = counts[geuk] >= HARMONY_ENOUGH;
-    yongsin = enough ? geuk : target;
     const fmt = n => Math.round(n*100)/100;
     const eul = el => (el==='목'||el==='금') ? `${el}을` : `${el}를`;
+    // 종격 판정 때 극하는 오행이 비겁이면 일간 자신은 세지 않음 (종재격: 일간 말고 비겁이 없을 때)
+    const geukForJong = counts[geuk] - (geuk === dayElem ? 1 : 0);
+    if(geukForJong <= 0){
+      // ---- 종격(從格) (대표님 이론 2026.12.20 확정) ----
+      // 태왕·태약(왕신이 너무 왕함)이면서 왕신을 극하는 오행이 원국에 전혀 없을 때만 종격. 극하는 오행이 있으면 종격이 아니다.
+      // 용신 = 왕신을 따름: 비겁 → 종왕격, 인성 → 종강격, 식상 → 종아격, 재성 → 종재격, 관성 → 종살격
+      const JONG = {"비겁":"종왕격","인성":"종강격","식상":"종아격","재성":"종재격","관성":"종살격"};
+      yongsin = wang;
+      reason = `종격(${JONG[wangSide]}) — 원국에서 ${wang}(${wangSide}) 기운이 전체 세력의 ${Math.round(wangRatio*100)}%로 너무 왕하고, `
+        + `${wang}을(를) 극하는 ${geuk} 기운이 원국에 ${geuk === dayElem ? '일간 말고는 ' : ''}전혀 없어 왕한 기운을 따릅니다. ${eul(wang)} 용신으로 삼습니다.`;
+      reason = reason.replace(/(목|금)을\(를\)/g,'$1을').replace(/(화|토|수)을\(를\)/g,'$1를');
+      harmony = { jong: JONG[wangSide], wang, wangSide, ratio: wangRatio, geuk, target, enough:false, threshold: HARMONY_ENOUGH, ratioThreshold: HARMONY_RATIO };
+    } else {
+    yongsin = enough ? geuk : target;
     reason = `조화 용신 — 원국에서 ${wang}(${wangSide}) 기운이 전체 세력의 ${Math.round(wangRatio*100)}%로 너무 왕합니다. `
       + (enough
         ? `왕한 ${wang}을(를) 극하는 ${geuk} 기운이 원국에 충분해(세력 ${fmt(counts[geuk])}) ${eul(geuk)} 용신으로 삼습니다.`
-        : `왕한 ${wang}을(를) 극하는 ${geuk} 기운이 ${counts[geuk] > 0 ? `약해(세력 ${fmt(counts[geuk])})` : "원국에 없어"}, ${wang}이(가) 극하는 ${eul(target)} 용신으로 삼고 ${wang}을(를) 병신으로 봅니다.`);
+        : `왕한 ${wang}을(를) 극하는 ${geuk} 기운이 약해(세력 ${fmt(counts[geuk])}), ${wang}이(가) 극하는 ${eul(target)} 용신으로 삼고 ${wang}을(를) 병신으로 봅니다.`);
     reason = reason.replace(/(목|금)이\(가\)/g,'$1이').replace(/(화|토|수)이\(가\)/g,'$1가').replace(/(목|금)을\(를\)/g,'$1을').replace(/(화|토|수)을\(를\)/g,'$1를');
     harmony = { wang, wangSide, ratio: wangRatio, geuk, target, enough, threshold: HARMONY_ENOUGH, ratioThreshold: HARMONY_RATIO };
+    }
   } else {
     // ---- 억부 규칙(④·⑦ 등) — 왕신이 너무 왕하지 않거나 YONGSIN_RULE = 'legacy'일 때 사용 ----
     // ⑦ 재다신약 (2026.11.26 확정): 재를 극하는 비겁을 용신으로 (희신은 비겁을 생하는 인성).
