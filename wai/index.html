@@ -2346,10 +2346,10 @@ W.DIM_DESC={ "주도":"앞장서서 이끌고 스스로 결정하는 힘", "관�
 /* ---------- 직업 통합 점수 (백워드 로드맵) ---------- */
 /* 직업 → 십성 진로 그룹 태그 (CAREER_HINT 5분류: 인성=교육·연구·상담·자격, 식상=표현·기술·창작, 재성=재물·사업, 관성=조직·규범, 비겁=독립·신체) */
 const JOB_TAG_RULES=[
-  ["인성",/의사|약사|의학|제약|연구원|연구 개발|생명과학 연구|물리학 연구|식물학 연구|학자|교수|교육|교사|상담|심리|정신과|임상|한의사|약사|사서|기록|번역|통역|큐레이터|고고|천문|기상|지질|박물관|종교|편집자|문화재|사회복지|보육|아동 관련|음악 치료|미술 치료|원예 치료/],
+  ["인성",/데이터|분석가|통계|의사|약사|의학|제약|연구원|연구 개발|생명과학 연구|물리학 연구|식물학 연구|학자|교수|교육|교사|상담|심리|정신과|임상|한의사|약사|사서|기록|번역|통역|큐레이터|고고|천문|기상|지질|박물관|종교|편집자|문화재|사회복지|보육|아동 관련|음악 치료|미술 치료|원예 치료/],
   ["식상",/디자이너|화가|배우|가수|음악|무용|공예|요리|파티시에|웹툰|영상|사진|모델|아티스트|스타일리스트|메이크업|미용|헤어|네일|일러스트|삽화|애니메이터|조각|도예|서예|캘리|연기|코미디|뮤지컬|성악|악기|작가|시인|에디터|시나리오|감독|연출|프로그래머|소프트웨어|개발자|기술자|엔지니어|플로리스트|정원|화훼|분재|원예|치료사/],
   ["재성",/금융|투자|회계|자산|무역|유통|부동산|마케팅|사업가|경영인|펀드|세무|자금|여행 상품|이벤트|광고|벤처 사업가|해운|식품 유통|농업 경영|임업 관련|해양 관련|뷰티 컨설턴트|컨설턴트/],
-  ["관성",/공무원|경찰|군인|검사|변호사|법|소방|관제|외교관|감사|노무사|행정|품질|안전|항해사|기관사|관리자|비서|사무|의사|감리|감정 평가|정비|HR/],
+  ["관성",/보안|수사|포렌식|공무원|경찰|군인|검사|변호사|법|소방|관제|외교관|감사|노무사|행정|품질|안전|항해사|기관사|관리자|비서|사무|의사|감리|감정 평가|정비|HR/],
   ["비겁",/자영업|창업|가게|1인 사업|프랜차이즈|운동선수|선수|트레이너|탐험가|벤처|스포츠|격투기|검도|에어쇼|파일럿|응급 구조|자동차 경주|중장비/]
 ];
 /* 십성 10종 세부 태그 (대운 십성과 직접 대조) */
@@ -2369,6 +2369,7 @@ function jobGods(name){ return Object.keys(JOB_GOD_RULES).filter(g=>JOB_GOD_RULE
 function jobTags(name){ const t=JOB_TAG_RULES.filter(([,re])=>re.test(name)).map(([g])=>g); return t.length?t:["식상"]; }
 /* 60갑자 DB에 없는 핵심 직업 보강 (서지원 대표 상담 기준 직업명) */
 const EXTRA_JOBS=[
+  {job:"사이버수사관·디지털포렌식 전문가",group:"이과",mbti:["INTJ","ISTJ","INTP"],ennea:[5,6,1],holland:["I","C","R"],kusei:[1,6,9],finger:["와상문","궁상문"],tags:["관성"],majors:"컴퓨터공학과, 사이버보안학과, 경찰행정학과"},
   {job:"정신과 의사",group:"이과",mbti:["INFJ","INTJ","INFP"],ennea:[5,2,9],holland:["I","S"],kusei:[1,9,4],finger:["와상문","제상문"],tags:["인성","관성"],majors:"의예과(6년제) → 정신건강의학과 전공"},
   {job:"임상심리사",group:"이과",mbti:["INFJ","INTP","ISFJ"],ennea:[5,2,9],holland:["I","S"],kusei:[1,4,9],finger:["제상문","와상문"],tags:["인성"],majors:"심리학과(임상심리), 상담심리학과"},
   {job:"심리상담사",group:"문과",mbti:["INFJ","ENFJ","INFP"],ennea:[2,9,4],holland:["S","I","A"],kusei:[1,2,4],finger:["제상문","와상문"],tags:["인성"],majors:"심리학과, 상담심리학과, 아동·청소년상담학과"},
@@ -2410,39 +2411,162 @@ function daewoonCareerAxis(r){
   const max10=Math.max(...Object.values(g10),1); const norm10={}; Object.keys(g10).forEach(k=>norm10[k]=g10[k]/max10);
   return {score:g, share, norm, norm10, order, main:order[0], periods:r.daewoon.filter(d=>d.group===order[0]&&d.startAge<50&&d.startAge+10>20).map(d=>d.startAge+"세 "+d.gz+"("+d.god+")")};
 }
+const GOD_GROUP={"편인":"인성","정인":"인성","편관":"관성","정관":"관성","식신":"식상","상관":"식상","편재":"재성","정재":"재성","비견":"비겁","겁재":"비겁"};
 function scoreJobs(r){
   const st=r.kusei.stars, f=r.final, H=f.holland.split("");
   const axis=daewoonCareerAxis(r); r.careerAxis=axis;
   const dayElem=S.STEM_ELEM[r.saju.day.stem]; const ysGroup=S.elementRelationGroup(dayElem, r.ys.yongsin);
   const gsMax=Math.max(...Object.values(r.gs),1);
   const ilju=r.psych.ilju; const iljuJobs=new Set(r.psych.jobs.map(j=>j.job));
-  const res=jobPool().map(j=>{ let m=0, p=0, why=[];
-    // ① 명리: 대운 진로축 · 용신 십성 · 원국 세력 · 일주 DB
-    const dwBest=Math.max(...j.tags.map(t=>axis.norm[t]||0)); m+=6*dwBest;
-    if(dwBest>=0.99) why.push("대운 "+axis.main+"운");
-    const godBest=Math.max(0,...(j.gods||[]).map(g=>axis.norm10[g]||0)); m+=3*godBest;
-    const godHits=(j.gods||[]).filter(g=>(axis.norm10[g]||0)>=0.5).length; if(godHits>=2) m+=1; // 대운의 여러 십성(예: 편인·정인)과 동시에 맞으면 가산
-    if(godBest>=0.5) why.push("대운 "+(j.gods||[]).filter(g=>(axis.norm10[g]||0)>=0.5).join("·"));
-    if(j.tags.includes(ysGroup)){ m+=3.5; why.push("용신 "+r.ys.yongsin+"("+ysGroup+")"); }
-    if(!r.ys.isStrong && /운동선수|선수$|격투기|탐험가|트레이너|자동차 경주|에어쇼|요트|서핑|산악|등반|스턴트/.test(j.job)) m-=3; // 신약 사주는 체력 소모형 직업이 드묾
-    if(ysGroup==="인성" && MED_CORE.test(j.job)){ m+=2; why.push("용신 인성 · 의료·연구 전문직"); } // 인성 용신: 의사·치과·한의·수의·약사·연구원 우선
-    if(!r.ys.isStrong && j.tags.includes("인성")){ m+=2.5; why.push("신약 · 학문·자격형"); } // 신약 사주는 인성(연구·의료·자격·교육)형 진로가 잘 맞음
-    m+=1.5*Math.max(...j.tags.map(t=>(r.gs[t]||0)/gsMax));
+  const grp=e=>e?S.elementRelationGroup(dayElem,e):null;
+  const G={yong:ysGroup,hui:grp(r.ys.huisin),yak:grp(r.ys.yaksin),byeong:grp(r.ys.gisin)};
+  const EL={yong:r.ys.yongsin,hui:r.ys.huisin,yak:r.ys.yaksin,byeong:r.ys.gisin};
+  const W4={yong:5,hui:3,yak:2,byeong:-4}, NM={yong:"용신",hui:"희신",yak:"약신",byeong:"병신"};
+  const hasTest=!!(r.actual.mbti||r.actual.ennea||r.actual.holland); const prof=(r.inp&&r.inp.profile)||null;
+  const res=jobPool().map(j=>{ let m=0,p=0,c=0,why=[];
+    const ok=j.tags.filter(t=>t!==G.byeong);
+    // 4신: 가장 좋은 것 하나 + 병신 감점
+    const hit=k=>G[k]&&j.tags.includes(G[k]); const best=["yong","hui","yak"].find(hit);
+    if(best){ m+=W4[best]; why.push(NM[best]+" "+EL[best]+"("+G[best]+")"); } if(hit("byeong")){ m+=W4.byeong; why.push("병신 "+EL.byeong+"("+G.byeong+") 감점"); }
+    // 대운: 축과 십성을 합쳐 최대 4점(중복 계산 없음), 병신 십성의 대운은 가점하지 않음
+    const a1=Math.max(0,...ok.map(t=>axis.norm[t]||0)); const gg=(j.gods||[]).filter(g=>GOD_GROUP[g]!==G.byeong); const a2=Math.max(0,...gg.map(g=>axis.norm10[g]||0));
+    m+=4*(0.6*a1+0.4*a2); if(a1>=0.6) why.push("대운 "+ok.find(t=>(axis.norm[t]||0)===a1)+"운");
+    m+=1.5*Math.max(0,...ok.map(t=>(r.gs[t]||0)/gsMax));
+    if(!r.ys.isStrong && /운동선수|선수$|격투기|탐험가|트레이너|자동차 경주|에어쇼|요트|서핑|산악|등반|스턴트/.test(j.job)) m-=3;
+    if(ysGroup==="인성" && MED_CORE.test(j.job)) m+=2;
+    if(!r.ys.isStrong && j.tags.includes("인성")) m+=2.5;
     if(iljuJobs.has(j.job)){ m+=1.5; why.push(ilju+" 일주 DB"); }
-    // ② 심리·구성·지문 (보조, 0.5배)
-    const mi=j.mbti.indexOf(f.mbti); if(mi>=0){ p+=[3,2,1][mi]||1; why.push("MBTI "+f.mbti); } else if(j.mbti.indexOf(f.mbtiAlt)>=0){ p+=1; }
-    if(j.ennea.indexOf(f.ennea)>=0){ p+=2; why.push("애니어그램 "+f.ennea+"번"); } else if(j.ennea.indexOf(f.wing)>=0){ p+=1; }
-    const hm=j.holland.filter(c=>H.includes(c)); if(hm.length){ hm.forEach(c=>p+=[2,1.5,1][H.indexOf(c)]); why.push("홀랜드 "+hm.join("")); }
     const ks=[["day",2],["month",1.5],["year",1],["hour",.5]].filter(([k])=>st[k]&&j.kusei.includes(st[k])); if(ks.length){ ks.forEach(([,w])=>p+=w); why.push("구성 "+ks.map(([k])=>st[k]).join("·")+"성"); }
-    if(r.fp){ const fpT3=r.fp.domT3; if(j.finger.indexOf(fpT3)>=0){ p+=2-0.5*j.finger.indexOf(fpT3); why.push("지문 "+fpT3); } }
-    const pw=(r.actual.mbti||r.actual.ennea||r.actual.holland)?0.6:0.3; // 실제 검사 결과가 있으면 보조 점수 비중↑
-    const score=Math.round((m+pw*p)*10)/10;
+    if(hasTest){ // 실제 검사 결과가 있을 때만 심리 점수 반영
+      const mi=r.actual.mbti?j.mbti.indexOf(f.mbti):-1; if(mi>=0){ p+=[3,2,1][mi]||1; why.push("MBTI "+f.mbti); }
+      if(r.actual.ennea&&j.ennea.indexOf(f.ennea)>=0){ p+=2; why.push("애니어그램 "+f.ennea+"번"); }
+      const hm=r.actual.holland?j.holland.filter(c=>H.includes(c)):[]; if(hm.length){ hm.forEach(c=>p+=[2,1.5,1][H.indexOf(c)]); why.push("홀랜드 "+hm.join("")); } }
+    if(r.fp){ const x=j.finger.indexOf(r.fp.domT3); if(x>=0){ p+=2-0.5*x; why.push("지문 "+r.fp.domT3); } }
+    if(prof) prof.forEach(x=>{ if(new RegExp(x.re).test(j.job)){ c+=x.w; why.push(x.name); } });
+    const pw=hasTest?0.6:0.3; const score=Math.round((m+pw*p+c)*10)/10;
     return Object.assign({}, j, {score, myeongri:Math.round(m*10)/10, psychScore:Math.round(pw*p*10)/10, why, majors:j.majors||W.JOB_MAJOR[j.job]||""}); });
   res.sort((a,b)=>b.score-a.score);
   const top=res.slice(0,15); const macro={문과:0,이과:0,예체능:0}; top.forEach(j=>macro[j.group]+=j.score);
   const macroOrder=Object.keys(macro).sort((a,b)=>macro[b]-macro[a]);
   return {ranked:res, macro, macroOrder, axis, ysGroup};
 }
+
+
+/* ---------- 10~15년 후 미래 직업 (서지원 대표 「2036~2041 미래 직업군 가이드」 2026.12.23) ----------
+   용신 = 업종(무엇) · 희신 = 무기(어떻게) · 약신 = 특화 직무(어떤 문제) · 십신 = 일하는 역할
+   지문 5유형(fpF)은 대표님 지문 자료의 유형 특징에 맞춰 직업을 배정한 초안.
+   구성·MBTI·에니어그램·홀랜드 = 첨부 가이드 3종의 직업표(…F), 표에 없으면 종합 매뉴얼 3장 교차표로 절반 점수.
+   MBTI·에니어그램·홀랜드는 실제 검사 결과가 있을 때만 쓴다. draft:true = 십신표에 이름이 없어 추정한 초안. 계열·학과도 초안. */
+W.MI_FUTURE={"자기이해 지능": ["시니어 라이프·커리어 코치", "아동·청소년 발달 및 진로 설계사", "신규 비즈니스·스타트업 기획자(PM)"], "대인관계 지능": ["AI 기반 맞춤형 교육 설계자", "커뮤니티 매니저(온·오프라인)", "시니어 실버타운·케어 레지던스 운영자"], "논리수리 지능": ["AI 프롬프트·워크플로우 아키텍트", "광학·반도체·양자컴퓨팅 소자 연구원", "데이터센터 구축 및 인프라 운영자"], "공간 지능": ["도시 숲·생태 복원 건축가", "XR(확장현실)·가상공간 크리에이터", "스마트시티·도시 인프라 총괄 매니저"], "지체조작 지능": ["바이오 소재·대체식품 개발자", "차세대 에너지 엔지니어", "휴머노이드·산업용 로봇 유지보수 엔지니어"], "지체율동 지능": ["산림 치유·자연 기반 웰니스 디렉터", "디지털 헬스케어·수면 테크 전문가", "실감형 공연·전시 아트 디렉터"], "언어 지능": ["AI 기반 맞춤형 교육 설계자", "1인 미디어·버추얼 IP 프로듀서", "브랜드 스토리텔러·감성 마케터"], "음악 지능": ["정신건강·번아웃 전문 심리상담사", "1인 미디어·버추얼 IP 프로듀서", "디지털 헬스케어·수면 테크 전문가"], "자연관찰 지능": ["XR(확장현실)·가상공간 크리에이터", "실감형 공연·전시 아트 디렉터", "사이버 보안·딥페이크 방어 전문가"], "자연변식 지능": ["스마트팜·수직농업 운영 전문가", "유전자·세포 치료 연구원", "기후·탄소중립(ESG) 컨설턴트"]};
+W.FUTURE_JOBS=[{"n":1,"job":"AI 기반 맞춤형 교육 설계자","role":"개인 뇌 인지·성향별 AI 학습 경로 설계","elem":"목","risk":"낮음","star":5,"gods":["정인"],"draft":false,"group":"문과","majors":"교육공학과, 교육학과, 심리학과","mbtiF":["ENFJ"],"enneaF":[],"hollandF":["S"],"kuseiF":[9],"mx":["목NF"],"fpF":["정기"],"miF":["대인관계 지능","언어 지능"]},
+{"n":2,"job":"스마트팜·수직농업 운영 전문가","role":"데이터·자동화 기반 미래형 식량 생산","elem":"목","risk":"보통","star":4,"gods":["식신"],"draft":false,"group":"이과","majors":"스마트팜학과, 농학과, 원예학과","mbtiF":["ISFP"],"enneaF":[9],"hollandF":["R"],"kuseiF":[2],"mx":["목SP"],"fpF":["호형"],"miF":["자연변식 지능"]},
+{"n":3,"job":"유전자·세포 치료 연구원","role":"난치병 치료 및 항노화 바이오 의약품 개발","elem":"목","risk":"낮음","star":5,"gods":["식신","정인"],"draft":false,"group":"이과","majors":"생명과학과, 의예과, 유전공학과","mbtiF":[],"enneaF":[5],"hollandF":["I"],"kuseiF":[],"mx":["목NT"],"fpF":["두형"],"miF":["자연변식 지능"]},
+{"n":4,"job":"기후·탄소중립(ESG) 컨설턴트","role":"기업 친환경 전환 및 탄소 배출권 전략 수립","elem":"목","risk":"낮음","star":4,"gods":["정관","비견"],"draft":true,"group":"문과","majors":"환경공학과, 경영학과, 환경정책 관련 학과","mbtiF":["ENFJ"],"enneaF":[1],"hollandF":[],"kuseiF":[4],"mx":["목SJ"],"fpF":["두형","쌍기"],"miF":["자연변식 지능"]},
+{"n":5,"job":"시니어 라이프·커리어 코치","role":"100세 시대 은퇴 후 제2의 인생·일자리 설계","elem":"목","risk":"낮음","star":5,"gods":["정인"],"draft":false,"group":"문과","majors":"사회복지학과, 상담심리학과, 노인복지 관련 학과","mbtiF":["INFJ"],"enneaF":[2],"hollandF":["S"],"kuseiF":[],"mx":["목NF"],"fpF":["정기"],"miF":["자기이해 지능"]},
+{"n":6,"job":"바이오 소재·대체식품 개발자","role":"배양육, 친환경 생분해 소재 등 미래 자원 연구","elem":"목","risk":"낮음","star":4,"gods":["식신"],"draft":false,"group":"이과","majors":"식품공학과, 생명공학과, 고분자공학과","mbtiF":["ISFP"],"enneaF":[],"hollandF":["I"],"kuseiF":[7],"mx":[],"fpF":["반기"],"miF":["지체조작 지능","자연변식 지능"]},
+{"n":7,"job":"도시 숲·생태 복원 건축가","role":"기후 위기 대응 도심 녹지·친환경 공간 설계","elem":"목","risk":"낮음","star":4,"gods":["식신"],"draft":true,"group":"이과","majors":"조경학과, 산림학과, 건축학과","mbtiF":["ISFP"],"enneaF":[9],"hollandF":["A"],"kuseiF":[5],"mx":["목SP"],"fpF":["반기"],"miF":["공간 지능","자연변식 지능"]},
+{"n":8,"job":"아동·청소년 발달 및 진로 설계사","role":"AI 시대 인간 고유 강점 발굴 및 융합 진로 지도","elem":"목","risk":"낮음","star":4,"gods":["정인"],"draft":true,"group":"문과","majors":"교육학과, 아동·청소년학과, 상담심리학과","mbtiF":["INFJ"],"enneaF":[],"hollandF":[],"kuseiF":[],"mx":["목SJ"],"fpF":["정기"],"miF":["자기이해 지능"]},
+{"n":9,"job":"산림 치유·자연 기반 웰니스 디렉터","role":"자연환경 활용 번아웃 회복 프로그램 기획","elem":"목","risk":"낮음","star":4,"gods":["식신"],"draft":true,"group":"문과","majors":"산림학과, 심리학과, 스포츠·건강 관련 학과","mbtiF":["INFP","ESFP"],"enneaF":[4,7],"hollandF":[],"kuseiF":[7],"mx":[],"fpF":["정기"],"miF":["지체율동 지능"]},
+{"n":10,"job":"신규 비즈니스·스타트업 기획자(PM)","role":"기술과 시장의 빈틈을 찾아 새 서비스 싹틔우기","elem":"목","risk":"보통","star":5,"gods":["상관","겁재"],"draft":false,"group":"문과","majors":"경영학과, 창업학과, 산업공학과","mbtiF":["ENTP"],"enneaF":[3],"hollandF":["E"],"kuseiF":[3],"mx":["목NT"],"fpF":["반기","두형"],"miF":["자기이해 지능"]},
+{"n":11,"job":"AI 프롬프트·워크플로우 아키텍트","role":"기업·개인 맞춤형 AI 지시 체계 및 업무 흐름 설계","elem":"화","risk":"보통","star":5,"gods":["상관"],"draft":false,"group":"이과","majors":"인공지능학과, 컴퓨터공학과, 산업공학과","mbtiF":["INTJ","ENTP"],"enneaF":[7],"hollandF":[],"kuseiF":[3],"mx":["화NT"],"fpF":["반기"],"miF":["논리수리 지능"]},
+{"n":12,"job":"차세대 에너지 엔지니어","role":"수소·핵융합·태양광 등 AI 시대 막대한 전력 책임","elem":"화","risk":"낮음","star":5,"gods":["식신"],"draft":true,"group":"이과","majors":"에너지공학과, 전기공학과, 원자력공학과","mbtiF":["ISTP"],"enneaF":[],"hollandF":["R"],"kuseiF":[3],"mx":["화SP"],"fpF":["두형"],"miF":["지체조작 지능"]},
+{"n":13,"job":"정신건강·번아웃 전문 심리상담사","role":"디지털 피로와 고립감 속 인간의 마음 치유","elem":"화","risk":"낮음","star":5,"gods":["편인"],"draft":false,"group":"문과","majors":"심리학과, 상담심리학과, 뇌인지과학과","mbtiF":["INFJ"],"enneaF":[9],"hollandF":["S"],"kuseiF":[1],"mx":["화NF"],"fpF":["정기"],"miF":["자기이해 지능","음악 지능"]},
+{"n":14,"job":"XR(확장현실)·가상공간 크리에이터","role":"가상·증강현실 속 교육·엔터·쇼핑 공간 제작","elem":"화","risk":"보통","star":4,"gods":["상관"],"draft":false,"group":"예체능","majors":"게임학과, 미디어아트학과, 영상학과","mbtiF":["ENFP"],"enneaF":[7],"hollandF":["A"],"kuseiF":[3],"mx":[],"fpF":["반기"],"miF":["공간 지능","자연관찰 지능"]},
+{"n":15,"job":"1인 미디어·버추얼 IP 프로듀서","role":"AI 기술과 인간 스토리텔링 결합, 팬덤 구축","elem":"화","risk":"보통","star":4,"gods":["상관"],"draft":false,"group":"예체능","majors":"미디어커뮤니케이션학과, 영상콘텐츠학과","mbtiF":["ENFP"],"enneaF":[3],"hollandF":[],"kuseiF":[7],"mx":[],"fpF":["반기","쌍기"],"miF":["언어 지능","음악 지능"]},
+{"n":16,"job":"디지털 헬스케어·수면 테크 전문가","role":"빛·소리·생체 신호 분석을 통한 수면·활력 개선","elem":"화","risk":"보통","star":4,"gods":["식신","편인"],"draft":true,"group":"이과","majors":"의공학과, 보건 계열, 뇌인지과학과","mbtiF":["ISFJ","ESFP"],"enneaF":[],"hollandF":[],"kuseiF":[],"mx":["화SJ"],"fpF":["정기","쌍기"],"miF":["지체율동 지능","음악 지능"]},
+{"n":17,"job":"브랜드 스토리텔러·감성 마케터","role":"정보 홍수 속 사람의 마음을 움직이는 서사 창조","elem":"화","risk":"보통","star":4,"gods":["상관"],"draft":false,"group":"문과","majors":"광고홍보학과, 국어국문학과, 경영학과","mbtiF":["INFP"],"enneaF":[4],"hollandF":["A"],"kuseiF":[7],"mx":["화NF"],"fpF":["반기"],"miF":["언어 지능"]},
+{"n":18,"job":"광학·반도체·양자컴퓨팅 소자 연구원","role":"빛과 전기 원리의 초고속 연산 칩 핵심 개발","elem":"화","risk":"낮음","star":5,"gods":["편인"],"draft":true,"group":"이과","majors":"물리학과, 전자공학과, 반도체공학과","mbtiF":["INTP"],"enneaF":[5],"hollandF":["I"],"kuseiF":[9],"mx":["화NT"],"fpF":["두형"],"miF":["논리수리 지능"]},
+{"n":19,"job":"실감형 공연·전시 아트 디렉터","role":"기술과 예술을 결합한 오프라인 현장 경험 연출","elem":"화","risk":"낮음","star":4,"gods":["상관"],"draft":true,"group":"예체능","majors":"공연예술학과, 전시·공간디자인학과","mbtiF":["ESFP"],"enneaF":[4],"hollandF":["A"],"kuseiF":[9],"mx":["화SP"],"fpF":["반기"],"miF":["지체율동 지능","음악 지능","자연관찰 지능"]},
+{"n":20,"job":"커뮤니티 매니저(온·오프라인)","role":"공통 관심사로 사람들을 연결하고 활력 부여","elem":"화","risk":"낮음","star":4,"gods":["겁재"],"draft":false,"group":"문과","majors":"미디어커뮤니케이션학과, 사회학과, 관광학과","mbtiF":["ENFP"],"enneaF":[],"hollandF":["S"],"kuseiF":[4],"mx":[],"fpF":["정기"],"miF":["대인관계 지능"]},
+{"n":21,"job":"시니어 실버타운·케어 레지던스 운영자","role":"주거·의료·돌봄이 결합된 초고령 복합 공간 관리","elem":"토","risk":"낮음","star":5,"gods":["편재"],"draft":false,"group":"문과","majors":"사회복지학과, 간호학과, 호텔경영학과","mbtiF":["ESFJ"],"enneaF":[],"hollandF":["E"],"kuseiF":[2],"mx":["토SJ"],"fpF":["정기","쌍기"],"miF":["대인관계 지능"]},
+{"n":22,"job":"스마트시티·도시 인프라 총괄 매니저","role":"교통·에너지·주거 데이터 통합 및 도시 안정 관리","elem":"토","risk":"낮음","star":5,"gods":["정관"],"draft":false,"group":"이과","majors":"도시공학과, 교통공학과, 행정학과","mbtiF":["ENTJ"],"enneaF":[8],"hollandF":[],"kuseiF":[5],"mx":["토NT"],"fpF":["두형","쌍기"],"miF":["공간 지능"]},
+{"n":23,"job":"데이터센터 구축 및 인프라 운영자","role":"AI 시대 핵심 자산인 방대한 데이터 보관·유지","elem":"토","risk":"낮음","star":5,"gods":["정재"],"draft":false,"group":"이과","majors":"컴퓨터공학과, 전기공학과, 건축설비 관련 학과","mbtiF":["ISTJ"],"enneaF":[],"hollandF":["C"],"kuseiF":[],"mx":["토SJ"],"fpF":["호형"],"miF":["논리수리 지능"]},
+{"n":24,"job":"B2B 융합 중개·비즈니스 매칭 전문가","role":"이종 산업 기업 간 연결을 통한 신규 가치 창출","elem":"토","risk":"낮음","star":4,"gods":["편재","겁재"],"draft":false,"group":"문과","majors":"경영학과, 무역학과, 산업공학과","mbtiF":["ENTP"],"enneaF":[3],"hollandF":["E"],"kuseiF":[4],"mx":["토NT"],"fpF":["쌍기"],"miF":["대인관계 지능"]},
+{"n":25,"job":"신뢰 기반 커뮤니티·로컬 크리에이터","role":"지역 특색을 살린 주거·관광·상권 공간 기획","elem":"토","risk":"낮음","star":4,"gods":["편재"],"draft":true,"group":"문과","majors":"관광학과, 문화콘텐츠학과, 도시계획학과","mbtiF":["ESFJ"],"enneaF":[7],"hollandF":[],"kuseiF":[8],"mx":["토NF","토SP"],"fpF":["정기","쌍기"],"miF":["공간 지능"]},
+{"n":26,"job":"디지털 유산·자산 신탁 관리자","role":"부동산·금융 및 디지털 기록·계정의 안전한 승계","elem":"토","risk":"낮음","star":4,"gods":["정재"],"draft":false,"group":"문과","majors":"법학과, 금융학과, 세무학과","mbtiF":["ISTJ"],"enneaF":[6],"hollandF":["C"],"kuseiF":[8],"mx":["토SJ"],"fpF":["호형"],"miF":["논리수리 지능"]},
+{"n":27,"job":"노인·장애인 통합 돌봄 코디네이터","role":"돌봄 로봇과 인간 요양보호사 역할 조율 및 케어","elem":"토","risk":"낮음","star":5,"gods":["식신"],"draft":false,"group":"문과","majors":"사회복지학과, 간호학과, 작업치료학과","mbtiF":["ISFJ"],"enneaF":[2],"hollandF":["S"],"kuseiF":[2],"mx":["토SP"],"fpF":["정기"],"miF":["대인관계 지능","지체율동 지능"]},
+{"n":28,"job":"공급망(SCM) 위기 관리 전문가","role":"기후·국제 분쟁 속 원자재·물류 완충 지대 설계","elem":"토","risk":"보통","star":4,"gods":["정재"],"draft":false,"group":"문과","majors":"물류학과, 산업공학과, 무역학과","mbtiF":["ESTJ"],"enneaF":[6],"hollandF":["C"],"kuseiF":[5],"mx":["수SJ"],"fpF":["호형","쌍기"],"miF":["논리수리 지능"]},
+{"n":29,"job":"부동산 프롭테크(PropTech) 자산 관리사","role":"AI 시세 분석과 공간 활용 기술 결합, 자산 가치 극대화","elem":"토","risk":"보통","star":4,"gods":["편재"],"draft":false,"group":"문과","majors":"부동산학과, 금융학과, 데이터사이언스학과","mbtiF":["ESTJ"],"enneaF":[],"hollandF":[],"kuseiF":[8],"mx":[],"fpF":["쌍기"],"miF":["공간 지능"]},
+{"n":30,"job":"식품 안전·영양 밸런스 컨설턴트","role":"개인 체질·건강 데이터 기반 식단 및 건기식 조율","elem":"토","risk":"보통","star":4,"gods":["식신"],"draft":true,"group":"이과","majors":"식품영양학과, 식품공학과","mbtiF":["ISFJ"],"enneaF":[1],"hollandF":[],"kuseiF":[2],"mx":[],"fpF":["호형"],"miF":["자연변식 지능"]},
+{"n":31,"job":"휴머노이드·산업용 로봇 유지보수 엔지니어","role":"공장·병원·가정용 로봇 하드웨어 정밀 수리·관리","elem":"금","risk":"낮음","star":5,"gods":["비견"],"draft":false,"group":"이과","majors":"로봇공학과, 기계공학과, 메카트로닉스학과","mbtiF":["ISTP"],"enneaF":[],"hollandF":["R"],"kuseiF":[8],"mx":["금SP"],"fpF":["호형"],"miF":["지체조작 지능"]},
+{"n":32,"job":"AI 윤리·알고리즘 감사관(검증가)","role":"AI 편향성·오류·법적 책임 감사 및 최종 승인","elem":"금","risk":"낮음","star":5,"gods":["정관"],"draft":false,"group":"문과","majors":"철학과, 법학과, 인공지능학과","mbtiF":["INTP"],"enneaF":[1],"hollandF":["C"],"kuseiF":[6],"mx":["금NT","금NF"],"fpF":["호형","반기"],"miF":["논리수리 지능"]},
+{"n":33,"job":"사이버 보안·딥페이크 방어 전문가","role":"고도화된 AI 해킹 및 가짜 영상·음성 범죄 방어","elem":"금","risk":"낮음","star":5,"gods":["편관"],"draft":false,"group":"이과","majors":"정보보호학과, 컴퓨터공학과","mbtiF":["ISTJ"],"enneaF":[5,6],"hollandF":["C"],"kuseiF":[1],"mx":["금SJ"],"fpF":["호형"],"miF":["자연관찰 지능"]},
+{"n":34,"job":"AI·데이터·지식재산권(IP) 전문 변호사","role":"AI 창작물 저작권 및 자율주행·의료 사고 책임 대응","elem":"금","risk":"낮음","star":5,"gods":["정관"],"draft":false,"group":"문과","majors":"법학과 등 학부 → 법학전문대학원","mbtiF":["ENTJ"],"enneaF":[8],"hollandF":["E"],"kuseiF":[6],"mx":["금NT"],"fpF":["두형"],"miF":["언어 지능"]},
+{"n":35,"job":"정밀의학·로봇 수술 전문의(및 기기 전문가)","role":"AI 진단과 수술 로봇을 결합한 오차 없는 치료 집도","elem":"금","risk":"낮음","star":5,"gods":["편관"],"draft":false,"group":"이과","majors":"의예과, 의공학과","mbtiF":["ESTP"],"enneaF":[],"hollandF":[],"kuseiF":[],"mx":["금SP"],"fpF":["호형","두형"],"miF":["지체조작 지능"]},
+{"n":36,"job":"퀀트·AI 리스크 관리 금융 전문가","role":"자동화 금융 시장의 극단적 위기 통제 및 자산 방어","elem":"금","risk":"보통","star":4,"gods":["정재","편재"],"draft":false,"group":"문과","majors":"금융공학과, 수학과, 통계학과","mbtiF":["ESTP"],"enneaF":[],"hollandF":[],"kuseiF":[7],"mx":[],"fpF":["호형","두형"],"miF":["논리수리 지능"]},
+{"n":37,"job":"자율주행·UAM(도심항공교통) 관제 및 정비사","role":"자율주행차·드론 택시 안전 기준 점검 및 현장 정비","elem":"금","risk":"낮음","star":5,"gods":["편관"],"draft":false,"group":"이과","majors":"항공교통학과, 드론·모빌리티학과, 기계공학과","mbtiF":["ESTJ"],"enneaF":[8],"hollandF":["R"],"kuseiF":[6],"mx":["금SJ"],"fpF":["호형","두형"],"miF":["공간 지능","지체율동 지능"]},
+{"n":38,"job":"반도체·정밀기계 공정 자동화 엔지니어","role":"초미세 공정 불량 제어 및 수율 극대화 현장 기술","elem":"금","risk":"낮음","star":5,"gods":["정재"],"draft":true,"group":"이과","majors":"반도체공학과, 기계공학과, 자동화 관련 학과","mbtiF":[],"enneaF":[],"hollandF":[],"kuseiF":[],"mx":[],"fpF":["호형"],"miF":["지체조작 지능"]},
+{"n":39,"job":"기업 구조조정·위기 대응 컨설턴트","role":"급변하는 산업 속 기업 군더더기 제거 및 생존 결단","elem":"금","risk":"낮음","star":4,"gods":["편관"],"draft":false,"group":"문과","majors":"경영학과, 회계학과","mbtiF":["ENTJ"],"enneaF":[6,8],"hollandF":["E"],"kuseiF":[5],"mx":["금NF"],"fpF":["두형"],"miF":["대인관계 지능"]},
+{"n":40,"job":"디지털 포렌식·금융 사기 추적 전문가","role":"가상자산·AI 악용 신종 범죄 흔적 정밀 수사·분석","elem":"금","risk":"낮음","star":5,"gods":["편관"],"draft":true,"group":"이과","majors":"사이버보안학과, 경찰행정학과, 회계학과","mbtiF":["ISTP"],"enneaF":[],"hollandF":["I"],"kuseiF":[],"mx":["금SP"],"fpF":["호형","반기"],"miF":["자연관찰 지능"]},
+{"n":41,"job":"빅데이터 전략가·인사이트 분석가","role":"방대한 데이터 속 숨은 패턴과 인간적 사업 기회 포착","elem":"수","risk":"보통","star":5,"gods":["편인"],"draft":true,"group":"이과","majors":"통계학과, 데이터사이언스학과","mbtiF":[],"enneaF":[5],"hollandF":["I"],"kuseiF":[1],"mx":[],"fpF":["쌍기"],"miF":["논리수리 지능","자연관찰 지능"]},
+{"n":42,"job":"글로벌 이커머스·초국경 물류 설계자","role":"국경 없는 디지털 상거래 최적 유통·배송 경로 설계","elem":"수","risk":"보통","star":4,"gods":["편재"],"draft":false,"group":"문과","majors":"무역학과, 물류학과, 경영학과","mbtiF":["ESTP"],"enneaF":[8],"hollandF":["E"],"kuseiF":[4],"mx":["수SP"],"fpF":["쌍기"],"miF":["언어 지능"]},
+{"n":43,"job":"우주 산업·위성 데이터 활용 전문가","role":"저궤도 위성 통신·관측 데이터의 기상·농업·국방 접목","elem":"수","risk":"낮음","star":5,"gods":["편인"],"draft":true,"group":"이과","majors":"항공우주공학과, 천문우주학과, 공간정보 관련 학과","mbtiF":["INTJ"],"enneaF":[],"hollandF":[],"kuseiF":[6],"mx":[],"fpF":["두형"],"miF":["공간 지능"]},
+{"n":44,"job":"해양 자원·해수 담수화·수자원 관리 전문가","role":"기후 위기 물 부족 해결 및 해양 에너지 개발","elem":"수","risk":"낮음","star":5,"gods":["정재"],"draft":true,"group":"이과","majors":"해양학과, 환경공학과","mbtiF":[],"enneaF":[],"hollandF":["R"],"kuseiF":[1],"mx":["수SJ","수SP"],"fpF":["쌍기"],"miF":["자연변식 지능"]},
+{"n":45,"job":"크로스도메인(이종 산업) 융합 연구원","role":"명리·심리·뇌과학·AI 등 이질적 학문 연결·융합","elem":"수","risk":"낮음","star":5,"gods":["편인"],"draft":false,"group":"문과","majors":"인지과학 관련 학과, 심리학과, 자유전공학부","mbtiF":["INTP"],"enneaF":[5],"hollandF":["I"],"kuseiF":[9],"mx":["수NT"],"fpF":["반기","쌍기"],"miF":["자기이해 지능","논리수리 지능"]},
+{"n":46,"job":"미래 예측·트렌드 시나리오 플래너","role":"기술·인구·경제 흐름 분석 및 5~10년 뒤 전략 수립","elem":"수","risk":"낮음","star":4,"gods":["편인"],"draft":false,"group":"문과","majors":"사회학과, 경제학과, 산업공학과","mbtiF":["INTJ"],"enneaF":[],"hollandF":[],"kuseiF":[9],"mx":["수NT"],"fpF":["반기","두형"],"miF":["논리수리 지능","자연관찰 지능"]},
+{"n":47,"job":"디지털 노마드·글로벌 원격 팀 매니저","role":"전 세계 분산 인재들의 시차·문화 초월 협업 리더십","elem":"수","risk":"낮음","star":4,"gods":["비견"],"draft":true,"group":"문과","majors":"경영학과, 국제학부","mbtiF":["ENFJ"],"enneaF":[9],"hollandF":[],"kuseiF":[],"mx":["수NF"],"fpF":["쌍기"],"miF":["대인관계 지능"]},
+{"n":48,"job":"지하·해저 인프라 및 수질 정화 엔지니어","role":"도시 상하수도, 수질 오염 복원, 친환경 수처리 설계","elem":"수","risk":"낮음","star":5,"gods":["비견"],"draft":true,"group":"이과","majors":"토목공학과, 환경공학과","mbtiF":[],"enneaF":[],"hollandF":["R"],"kuseiF":[1],"mx":[],"fpF":["호형"],"miF":["지체조작 지능","자연변식 지능"]},
+{"n":49,"job":"심층 리서치·인문사회 통찰 작가(큐레이터)","role":"AI의 표면적 정보를 걸러내고 깊은 지혜와 맥락 전달","elem":"수","risk":"낮음","star":4,"gods":["식신"],"draft":false,"group":"문과","majors":"인문학부, 문헌정보학과, 사회학과","mbtiF":["INFP"],"enneaF":[],"hollandF":[],"kuseiF":[],"mx":["수NF"],"fpF":["반기"],"miF":["자기이해 지능","언어 지능"]},
+{"n":50,"job":"글로벌 헬스케어·의료 관광 코디네이터","role":"국경을 넘어 최적의 의료 서비스와 휴양 연결","elem":"수","risk":"낮음","star":4,"gods":["편재"],"draft":true,"group":"문과","majors":"간호학과, 보건행정학과, 관광학과","mbtiF":["ESFJ"],"enneaF":[2],"hollandF":[],"kuseiF":[],"mx":[],"fpF":["정기","쌍기"],"miF":["대인관계 지능"]}];
+W.FUTURE_FIELD={"목":"성장·생명·교육·친환경","화":"에너지·AI·미디어·심리","토":"플랫폼·공간·돌봄 인프라","금":"로봇·정밀의료·보안·검증","수":"빅데이터·전략·글로벌·우주해양"};
+W.FUTURE_WAY={"목":"교육·기획하는 힘","화":"AI 활용과 소통·표현하는 힘","토":"사람과 공간을 연결하는 힘","금":"정밀하게 검증하는 힘","수":"데이터를 읽고 전략을 세우는 힘"};
+W.FUTURE_FIX={"목":"성장이 멈춘 곳을 되살리는 일","화":"지친 마음과 활력을 회복시키는 일","토":"흔들리는 기반과 신뢰를 잡는 일","금":"오류·보안·법적 위험을 막는 일","수":"막힌 정보와 흐름을 뚫는 일"};
+const ELEM_KUSEI={"목":[3,4],"화":[9],"토":[2,5,8],"금":[6,7],"수":[1]}, ELEM_HOL={"목":"SI","화":"AS","토":"CSE","금":"RCE","수":"IE"};
+W.FUTURE_FP={"호형":{do:"정해진 일을 정확하게 해내는 힘",fix:"새 환경에 적응할 시간을 미리 두기"},"정기":{do:"사람과 어울리며 배우고 돕는 힘",fix:"좋은 환경과 본받을 사람을 고르기"},"반기":{do:"남과 다르게 생각하고 바꾸는 힘",fix:"다른 생각을 설득할 근거 갖추기"},"두형":{do:"목표를 세워 끝까지 이끄는 힘",fix:"표현을 늘리고 스스로를 인정하기"},"쌍기":{do:"여러 가지를 엮고 조정하는 힘",fix:"짧게 나눠 집중하기"}};
+const tempOf=m=>!m?null:m[1]==="N"?"N"+m[2]:"S"+m[3];
+W.FUTURE_WORK={
+  "독립·개척형":{gods:["비견","겁재","편재","편관"],ennea:[3,7,8],fit:"1인 기업, 창업, 큰 계약을 따내는 일, 위기 돌파 리더",risk:"확장이 지나쳐 마무리가 약해질 수 있어요",fix:"꼼꼼한 동료와 AI 자동화 도구로 마무리를 보완하세요"},
+  "창의·표현형":{gods:["식신","상관"],ennea:[4,7],fit:"AI 활용 설계, XR 콘텐츠, 브랜드 이야기, 웰니스 기획",risk:"감정 기복과 수입에 대한 불안이 생길 수 있어요",fix:"플랫폼이나 커뮤니티 같은 꾸준한 기반을 먼저 만드세요"},
+  "관리·신뢰형":{gods:["정재","정관"],ennea:[1,6],fit:"AI 윤리 감사, 사이버 보안, 데이터센터, 자산 신탁, 공급망 관리",risk:"변화 앞에서 지나치게 굳어질 수 있어요",fix:"새 기술을 배우는 시간을 일정에 고정해 두세요"},
+  "통찰·돌봄형":{gods:["편인","정인"],ennea:[2,5,9],fit:"교육 설계, 심리·진로 상담, 여러 분야를 잇는 연구, 통합 돌봄",risk:"남을 돌보거나 몰입하다 에너지가 바닥날 수 있어요",fix:"일과 쉼의 경계를 분명히 정하세요"}};
+function mbtiFn(m){ // 주·부·열등기능
+  const P={Ni:"미래 흐름을 읽는 직관",Ne:"가능성을 넓히는 직관",Si:"경험을 쌓아 지키는 감각",Se:"현장을 읽는 감각",Ti:"원리를 따지는 논리",Te:"일을 추진하는 논리",Fi:"가치를 지키는 마음",Fe:"사람을 살피는 마음"};
+  const E=m[0]==="E", J=m[3]==="J", per=m[1], jud=m[2]; const ext=J?jud:per, int=J?per:jud; // 밖으로 쓰는 기능 / 안으로 쓰는 기능
+  const dom=E?ext+"e":int+"i", aux=E?int+"i":ext+"e", opp={N:"S",S:"N",T:"F",F:"T"}; const inf=opp[dom[0]]+(dom[1]==="e"?"i":"e");
+  return {dom,aux,inf,domT:P[dom],auxT:P[aux],infT:P[inf]}; }
+function scoreFuture(r){
+  const ys=r.ys, dayElem=S.STEM_ELEM[r.saju.day.stem], grp=e=>e?S.elementRelationGroup(dayElem,e):null, r1=v=>Math.round(v*10)/10;
+  const byeongG=grp(ys.gisin), W4=[["용신",ys.yongsin,5],["희신",ys.huisin,3],["약신",ys.yaksin,2],["병신",ys.gisin,-4]];
+  // 구성: 본명성(무엇) · 월명성(무기) · 경사성(틈새 = 월반에서 본명성이 든 궁의 별, 중궁이면 없음)
+  const st=r.kusei.stars, gp=palaceOf(st.month, st.year), gyeong=gp===5?null:gp;
+  const K=[["본명성",st.year,2],["월명성",st.month,1.3],["경사성",gyeong,0.7]];
+  // 실제 검사 결과만
+  const mb=r.actual.mbti||null, en=Number(r.actual.ennea)||null, H=r.actual.holland?r.actual.holland.split(""):[], tp=tempOf(mb);
+  // 지문: 주인격 엄지(오른손잡이는 왼손) · 보조 엄지. 와이튜브 검사지 5번과 같은 기준. fpThumb = 결과지 앱에서 넘기는 값
+  const fpT=(()=>{ const t=r.inp.fpThumb; if(t&&t.main) return {main:t.main,sub:t.sub||null}; if(!r.fp) return null; if(r.fp.quick) return {main:r.fp.mainT5,sub:null};
+    const g=id=>{ const x=r.fp.fingers.find(f=>f.id===id); return x?x.t5:null; }; const L=g("L1"),R=g("R1"); return L||R?{main:L||R,sub:L?R:null}:null; })();
+  // 열 손가락 자료가 있으면 다중지능 상위 3개도 반영 (강도가 모두 비슷해 순위를 가릴 수 없으면 쓰지 않음)
+  const miAll=(r.fp&&r.fp.mi&&r.fp.fingers.length===10)?r.fp.fingers.slice().sort((a,b)=>b.w-a.w):[];
+  const miTop=miAll.length&&miAll[2].w>miAll[3].w+1e-9?miAll.slice(0,3).map(x=>x.mi):[];
+  // 역할(십신): 앞으로 일할 시기의 대운. 45세 이하 = 20~45세, 그 뒤 = 지금부터 15년
+  const now=r.inp.base.y-r.inp.y+1, from=now>45?now:20, to=now>45?now+15:45, g10={};
+  r.daewoon.forEach(d=>{ const ov=Math.max(0,Math.min(d.startAge+10,to)-Math.max(d.startAge,from))/10; if(ov>0) g10[d.god]=(g10[d.god]||0)+ov*(0.7+d.level/10); });
+  const mx=Math.max(...Object.values(g10),0.01), tm=Math.max(...Object.values(r.tg),1);
+  const fit=ys.isStrong?["식상","재성"]:["인성","비겁"];
+  const ranked=W.FUTURE_JOBS.map(j=>{ const why=[], pt={};
+    const role4=W4.find(x=>x[1]===j.elem); pt.업종=role4?role4[2]:0; if(role4) why.push(role4[0]+" "+j.elem+" 업종");
+    const ok=j.gods.filter(g=>GOD_GROUP[g]!==byeongG);
+    const dw=Math.max(0,...ok.map(g=>(g10[g]||0)/mx)), na=Math.max(0,...ok.map(g=>(r.tg[g]||0)/tm)); pt.역할=3*dw+1.5*na;
+    if(dw>=0.5) why.push("대운 "+ok.slice().sort((a,b)=>(g10[b]||0)-(g10[a]||0))[0]); else if(na>=0.5) why.push("원국 "+ok.slice().sort((a,b)=>(r.tg[b]||0)-(r.tg[a]||0))[0]);
+    if(ok.some(g=>fit.includes(GOD_GROUP[g]))){ pt.역할+=1.5; }
+    pt.구성=0; const kh=[]; K.forEach(([nm,s,w])=>{ if(!s) return; if(j.kuseiF.includes(s)){ pt.구성+=w; kh.push(nm); } else if(ELEM_KUSEI[j.elem].includes(s)) pt.구성+=w/2; }); if(kh.length) why.push(kh.join("·"));
+    pt.심리=0; if(mb){ if(j.mbtiF.includes(mb)){ pt.심리+=2; why.push(mb); } else if(j.mx.includes(j.elem+tp)) pt.심리+=1; }
+    if(en&&j.enneaF.includes(en)){ pt.심리+=1.5; why.push("에니어그램 "+en); }
+    const hh=[]; H.slice(0,3).forEach((c,i)=>{ const w=[2,1.3,0.7][i]; if(j.hollandF.includes(c)){ pt.심리+=w; hh.push(c); } else if(ELEM_HOL[j.elem].includes(c)) pt.심리+=w/2; }); if(hh.length) why.push("홀랜드 "+hh.join(""));
+    pt.지문=0; if(fpT){ const fh=[]; if(j.fpF.includes(fpT.main)){ pt.지문+=1.5; fh.push(fpT.main); } if(fpT.sub&&j.fpF.includes(fpT.sub)){ pt.지문+=0.8; if(fpT.sub!==fpT.main) fh.push(fpT.sub); } if(fh.length) why.push("지문 "+fh.join("·")); }
+    pt.다중지능=0; const mh=[]; miTop.forEach((m,i)=>{ if(j.miF.includes(m)){ pt.다중지능+=[0.8,0.5,0.3][i]; mh.push(m.replace(" 지능","")); } }); if(mh.length) why.push("다중지능 "+mh.join("·"));
+    pt.전망=(j.star===5?0.5:0)+(j.risk==="낮음"?0.3:0);
+    const raw=Object.values(pt).reduce((a,b)=>a+b,0); Object.keys(pt).forEach(k=>pt[k]=r1(pt[k]));
+    return Object.assign({},j,{score:r1(raw),raw,pt,why}); }).sort((a,b)=>b.raw-a.raw||(a.draft?1:0)-(b.draft?1:0)||a.n-b.n);
+  const ws=Object.entries(W.FUTURE_WORK).map(([k,v])=>[k,v.gods.reduce((a,g)=>a+(r.tg[g]||0)/tm+(g10[g]||0)/mx,0)/v.gods.length*Math.sqrt(v.gods.length)]).sort((a,b)=>b[1]-a[1]);
+  const w0=W.FUTURE_WORK[ws[0][0]];
+  return {ranked, miTop, top3:ranked.filter(j=>j.risk==="낮음").slice(0,3), field:ys.yongsin, way:ys.huisin, fix:ys.yaksin, avoid:ys.gisin, span:[from,to],
+    stars:{year:st.year,month:st.month,gyeong}, tests:{mbti:mb,ennea:en,holland:H.join("")||null}, fn:mb?mbtiFn(mb):null, fp:fpT&&{main:fpT.main,sub:fpT.sub,what:W.FUTURE_FP[fpT.main].do,how:fpT.sub?W.FUTURE_FP[fpT.sub].do:null,fix:W.FUTURE_FP[fpT.main].fix},
+    work:Object.assign({name:ws[0][0], enneaMatch:en?w0.ennea.includes(en):null},w0), mainGod:Object.keys(r.tg).sort((a,b)=>r.tg[b]-r.tg[a])[0]};
+}
+W.futurePlan=function(F,adult){ const t=F.top3[0]; return adult?
+  [["1~2개월","'"+t.job+"' 일을 실제로 하는 사람 2명을 만나 하루 일과를 들어 봅니다."],["3~4개월","관련 교육이나 AI 도구 하나를 골라 작은 결과물을 만듭니다."],["5~6개월","지금 하는 일에 한 가지를 접목해 보고, 계속할지 숫자로 판단합니다."]]:
+  [["1~2개월","'"+t.job+"' 관련 책이나 영상 3개를 보고 끌리는 점과 어려운 점을 적습니다."],["3~4개월","관련 학과("+t.majors.split(",")[0]+") 체험이나 탐구 활동 하나를 해 봅니다."],["5~6개월","탐구 결과를 정리하고, 2·3순위 직업과 비교해 다음 학기 목표를 정합니다."]]; };
 
 /* ---------- 상담 질문 자동 생성 (상담사용) ---------- */
 function counselQuestions(r){
@@ -2490,6 +2614,7 @@ function analyze(inp){
   r.months=monthFlow(saju, ys, inp.reportYear||base.y);
   r.theme=themeVectors(r);
   r.jobs=scoreJobs(r);
+  r.future=scoreFuture(r);
   r.questions=counselQuestions(r);
   r.overview=S.buildOverviewNarrative(saju, ys);
   r.career=S.buildCareerFieldNarrative(saju, ys);
@@ -2705,8 +2830,8 @@ function fpPage(r){
   ${fp.fingers.length?`<table class="grid fpt"><thead><tr><th></th>${["엄지","검지","중지","약지","소지"].map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>
   ${["L","R"].map(h=>`<tr><th>${h==="L"?"왼손":"오른손"}</th>${[1,2,3,4,5].map(n=>{const f=fp.fingers.find(x=>x.id===h+n); return `<td>${f?`<b>${f.t5}</b><br><small>${f.typeName}</small>`:"-"}</td>`;}).join("")}</tr>`).join("")}</tbody></table>`:""}
   ${fp.lobes?`<h3>뇌 영역별 학습 감각</h3><div class="lobes">${fp.lobes.map((l,i)=>`<div class="lb${i===0?" on":""}"><small>${i+1}위 · ${l.lobe}</small><b>${l.style}</b><span>${l.desc}</span></div>`).join("")}</div>
-  <h3>다중지능 우위 순위 (상위 5)</h3><table class="grid"><thead><tr><th>순위</th><th>지능</th><th>강화 방법</th><th>참고 학과</th></tr></thead><tbody>
-  ${fp.mi.slice(0,5).map(m=>`<tr><td class="c"><b>${m.rank}</b></td><td><b>${m.mi}</b> <small>${m.finger} · ${m.t5}</small><br><small>${m.desc}</small></td><td><small>${m.tip}</small></td><td><small>${m.majors}</small></td></tr>`).join("")}</tbody></table>
+  <h3>다중지능 우위 순위 (상위 5)</h3><table class="grid"><thead><tr><th>순위</th><th>지능</th><th>강화 방법</th><th>미래 직업 예</th></tr></thead><tbody>
+  ${fp.mi.slice(0,5).map(m=>`<tr><td class="c"><b>${m.rank}</b></td><td><b>${m.mi}</b> <small>${m.finger} · ${m.t5}</small><br><small>${m.desc}</small></td><td><small>${m.tip}</small></td><td><small>${W.MI_FUTURE[m.mi].join(", ")}</small></td></tr>`).join("")}</tbody></table>
   <p class="small">※ 순위는 지문 유형의 상대적 강도(+입력 시 융선 수) 기준입니다. 절대 능력치가 아니라 '먼저 발달시키기 쉬운 순서'로 읽어 주세요.</p>`:`<p class="small">※ 대표 유형만 입력되어 열 손가락 기반 다중지능 순위는 생략되었습니다.</p>`}
   `);
 }
@@ -2845,7 +2970,7 @@ function roadmapPage(r){
   const tm=r.age; const pre=["preschool","elem_low","elem_mid"].includes(r.stage.id);
   const tot=jr.macro.문과+jr.macro.이과+jr.macro.예체능||1;
   return page(r,"SECTION 9 · 백워드 로드맵","비전 → 직업 → 학과",`
-  <p class="small">와이튜브 진로 백워드 디자인: '성적에 맞는 대학'이 아니라 '되고 싶은 나'에서 거꾸로 설계합니다. 직업은 <b>용신 십성과 원국 세력</b>을 중심으로 명리 점수를 매기고(${r.psych.ilju} 일주 DB 포함), MBTI·애니어그램·홀랜드·구성·지문 일치도를 보조 점수로 더했어요.</p>
+  <p class="small">와이튜브 진로 백워드 디자인: '성적에 맞는 대학'이 아니라 '되고 싶은 나'에서 거꾸로 설계합니다. 직업은 <b>용신 십성과 원국 세력</b>을 중심으로 명리 점수를 매기고(${r.psych.ilju} 일주 DB 포함), 구성 일치도를 보조로 더했어요. MBTI·애니어그램·홀랜드·지문은 실제 검사 결과가 있을 때만 반영해요.</p>
   <div class="axisbox"><div><small>용신 진로 방향</small><b>${r.ys.yongsin} · ${jr.ysGroup}</b><span>${esc(S.CAREER_HINT[jr.ysGroup])}</span></div>
   <div><p class="small">상위 15개 직업 계열: ${jr.macroOrder.map(g=>g+" "+Math.round(jr.macro[g]/tot*100)+"%").join(" / ")}</p></div></div>
   <table class="grid jobt"><thead><tr><th>순위</th><th>직업</th><th>계열</th><th>추천 학과</th><th>근거(일치한 도구)</th></tr></thead><tbody>
@@ -2856,6 +2981,35 @@ function roadmapPage(r){
        ["애니어그램 · "+r.final.ennea+"번",Object.entries(W.ENNEA_JOBS[r.final.ennea]).map(([g,v])=>`${g} ${v}`).join(" / ")],
        ["홀랜드 · "+r.final.holland[0],Object.entries(W.HOLLAND[r.final.holland[0]].jobs).map(([g,v])=>`${g} ${v}`).join(" / ")]].concat(r.fp?[["지문학 · "+r.fp.domT3,Object.entries(W.FP_JOBS[r.fp.domT3]).map(([g,v])=>`${g} ${v}`).join(" / ")]]:[]))}
   ${note("다음 단계 일정",`${pre?`지금은 직업을 정하는 시기가 아니라 <b>위 직업과 관련된 경험을 넓히는 시기</b>예요. 책·체험·영상으로 1순위~3순위 직업을 접하게 해 주세요. `:""}중학교 입학 ${tm.schoolStart+6}년 · 고교 선택 ${tm.schoolStart+8}년 · 대입 ${tm.hsGradYear+1}학년도. 중3 이후 성적을 입력하면 용신 오행 기반 대학 5단계 매칭(인서울 최상위~지방사립)을 추가로 제공합니다.`)}
+  `);
+}
+
+function futurePage(r){
+  const F=r.future, top=F.ranked.slice(0,10), low=F.ranked.filter(j=>j.elem===F.avoid).slice(-3).map(j=>j.job);
+  return page(r,"SECTION 9 · 미래 직업","10~15년 후 미래 직업 순위",`
+  <p class="small">AI·로봇, 초고령화, 에너지 전환이 바꿀 2036~2041년의 직업 50개를 <b>용신(업종) · 희신(무기) · 약신(특화 직무) · 십신(역할) · 구성 3성</b>으로 견준 순위예요. MBTI·에니어그램·홀랜드·지문은 실제 결과가 있을 때만 더하고, 지문은 와이튜브 자체 해석이에요. AI 대체 위험과 전망은 와이튜브 가이드의 판단이며 통계 예측이 아닙니다.</p>
+  ${kv([["업종 — 용신 "+F.field,W.FUTURE_FIELD[F.field]]].concat(F.way?[["무기 — 희신 "+F.way,W.FUTURE_WAY[F.way]]]:[],[["특화 직무 — 약신 "+F.fix,W.FUTURE_FIX[F.fix]]]))}
+  <table class="grid jobt"><thead><tr><th>순위</th><th>미래 직업</th><th>계열</th><th>추천 학과</th><th style="white-space:nowrap">AI 대체</th><th>근거</th></tr></thead><tbody>
+  ${top.map((j,i)=>`<tr class="${i===0?"hl":""}"><td class="c"><b>${i+1}</b></td><td><b>${esc(j.job)}</b><br><small>${esc(j.role)}</small></td><td>${j.group}</td><td><small>${esc(j.majors)}</small></td><td class="c"><small>${j.risk}</small></td><td><small>${esc(j.why.join(" · "))} <b>(${j.score}점)</b></small></td></tr>`).join("")}</tbody></table>
+  ${note("이렇게 조합해 보세요",`<b>${W.FUTURE_FIELD[F.field]}</b> 분야를 중심에 두고${F.way?`, <b>${W.FUTURE_WAY[F.way]}</b>을 무기로 삼아`:""} <b>${W.FUTURE_FIX[F.fix]}</b>을 맡으면 강점이 또렷해집니다. 병신 ${F.avoid} 업종(${low.map(esc).join(", ")})은 순위가 낮게 나왔어요. 관심이 있다면 중심 업종과 섞는 방식으로 접근해 보세요.`)}
+  `);
+}
+
+function futureDiagPage(r){
+  const F=r.future, K=n=>n?W.KUSEI[n].name+" — "+W.KUSEI[n].kw:"중궁 — 상담에서 확인", N="검사 필요";
+  return page(r,"SECTION 9 · 통합 진단서","미래 진로 통합 진단서",`
+  ${kv([["명리학",`일간 ${S.STEMS[r.saju.day.stem]} · 용신 ${F.field} · 희신 ${F.way||"없음"} · 약신 ${F.fix} · 핵심 십신 ${F.mainGod}`],["구성학",`본명성 ${W.KUSEI[F.stars.year].name} · 월명성 ${W.KUSEI[F.stars.month].name} · 경사성 ${F.stars.gyeong?W.KUSEI[F.stars.gyeong].name:"중궁(상담에서 확인)"}`],["심리검사",`MBTI ${F.tests.mbti||N} · 에니어그램 ${F.tests.ennea?F.tests.ennea+"유형":N} · 홀랜드 ${F.tests.holland||N} · 지문 ${F.fp?F.fp.main+(F.fp.sub?"·"+F.fp.sub:""):N}`]])}
+  <h3>핵심 진로 설계 공식</h3>
+  <table class="grid"><thead><tr><th>축</th><th>명리학</th><th>구성학</th><th>MBTI 심리기능</th><th>지문(엄지)</th></tr></thead><tbody>
+  <tr><td><b>무엇을</b><br><small>핵심 산업</small></td><td>${W.FUTURE_FIELD[F.field]}</td><td>${K(F.stars.year)}</td><td>${F.fn?F.fn.domT:N}</td><td>${F.fp?F.fp.what:N}</td></tr>
+  <tr><td><b>어떻게</b><br><small>핵심 무기</small></td><td>${F.way?W.FUTURE_WAY[F.way]:"희신 없음"}</td><td>${K(F.stars.month)}</td><td>${F.fn?F.fn.auxT:N}</td><td>${F.fp?(F.fp.how||"보조 엄지 확인"):N}</td></tr>
+  <tr><td><b>어떤 문제를</b><br><small>틈새·AI 보완</small></td><td>${W.FUTURE_FIX[F.fix]}</td><td>${K(F.stars.gyeong)}</td><td>${F.fn?F.fn.infT+" (AI로 보완)":N}</td><td>${F.fp?F.fp.fix:N}</td></tr></tbody></table>
+  <h3>최종 추천 미래 직업 TOP 3 <small>(AI 대체 위험 '낮음' 기준)</small></h3>
+  <table class="grid jobt"><tbody>${F.top3.map((j,i)=>`<tr class="${i===0?"hl":""}"><td class="c"><b>${i+1}</b></td><td><b>${esc(j.job)}</b><br><small>${esc(j.role)}</small></td><td><small>${esc(j.majors)}</small></td><td><small>${esc(j.why.join(" · "))}</small></td></tr>`).join("")}</tbody></table>
+  <h3>일하는 방식 — ${F.work.name}</h3>
+  ${kv([["잘 맞는 일",F.work.fit],["주의할 점",F.work.risk],["보완 방법",F.work.fix]].concat(F.work.enneaMatch===null?[]:[["에니어그램 "+F.tests.ennea+"유형",F.work.enneaMatch?"내면의 동기도 같은 방향이에요":"내면의 동기는 다른 방향이에요. 무엇이 일을 계속하게 하는지 상담에서 확인하세요"]]))}
+  <h3>6개월 실행 계획</h3>
+  ${kv(W.futurePlan(F,r.stage.id==="adult"))}
   `);
 }
 
@@ -2912,7 +3066,7 @@ function counselPage(r){
       ["애니어그램 예상",`${r.psych.ennea.main}w${r.psych.ennea.wing} · 순위 ${r.psych.ennea.order.slice(0,4).join(">")}`],
       ["홀랜드 예상",`${r.psych.holland.code} · ${r.psych.holland.order.join(">")}`],
       ["구성",`년 ${r.kusei.stars.year} · 월 ${r.kusei.stars.month} · 일 ${r.kusei.stars.day} · 시 ${r.kusei.stars.hour||"—"} · ${r.kusei.asc?"양둔":"음둔"}`],
-      ["직업 점수 상위 15",r.jobs.ranked.slice(0,15).map(j=>j.job+" "+j.score+"("+j.myeongri+"+"+j.psychScore+")").join(" · ")+" · 괄호=명리+보조"],["대운 진로축",Object.entries(r.jobs.axis.share).map(([k,v])=>k+" "+Math.round(v*100)+"%").join(" · ")]])}
+      ["미래 직업 상위 10",r.future.ranked.slice(0,10).map(j=>j.job+" "+j.score).join(" · ")],["직업 점수 상위 15",r.jobs.ranked.slice(0,15).map(j=>j.job+" "+j.score+"("+j.myeongri+"+"+j.psychScore+")").join(" · ")+" · 괄호=명리+보조"],["대운 진로축",Object.entries(r.jobs.axis.share).map(([k,v])=>k+" "+Math.round(v*100)+"%").join(" · ")]])}
   <p class="small">이 페이지는 상담사 확인용입니다. 학부모 전달용 PDF를 만들 때는 '상담사용 부록 포함'을 끄고 저장하세요.</p>
   `,{cls:"appendix"});
 }
@@ -2920,7 +3074,7 @@ function counselPage(r){
 W.renderReport=function(r, opt){
   opt=opt||{};
   const sv=(r.inp.survey&&W.Survey)?W.Survey.reportPages(r.inp.survey,(k,t,b,o)=>page(r,k,t,b,o),{predMbti:r.psych.mbti.type}):{main:"",counsel:""};
-  const parts=[cover(r), summary(r), sajuPage(r), godPage(r), kuseiPage(r), fpPage(r), psychPage(r), crossPage(r), sv.main, flowPage(r), yearPage(r), monthPages(r), stagePage(r), roadmapPage(r), coachPage(r), finalPage(r)];
+  const parts=[cover(r), summary(r), sajuPage(r), godPage(r), kuseiPage(r), fpPage(r), psychPage(r), crossPage(r), sv.main, flowPage(r), yearPage(r), monthPages(r), stagePage(r), futurePage(r), futureDiagPage(r), roadmapPage(r), coachPage(r), finalPage(r)];
   if(opt.counsel){ parts.push(counselPage(r)); if(sv.counsel) parts.push(sv.counsel); parts.push(flowAllPage(r)); }
   return parts.join("");
 };
@@ -3095,6 +3249,10 @@ const EL2AX={"목":"a_grow","화":"a_express","토":"a_balance","금":"a_judge",
 const ST2PH={"장생":"p1","목욕":"p2","관대":"p3","건록":"p4","제왕":"p5","쇠":"p6","병":"p7","사":"p8","묘":"p9","절":"p10","태":"p11","양":"p12"};
 const CL2X={"충":"x1","형":"x2","파":"x3","해":"x4"};
 const PIL2D={"년":"d1","월":"d2","일":"d3","시":"d4"};
+/* 뇌과학 버전·결과지용: 내부 용어 없이 결과만 */
+const neutJob=j=>({job:j.job, role:j.role.replace("명리·심리·뇌과학·AI 등","심리·뇌과학·AI 등"), group:j.group, majors:j.majors, risk:j.risk, star:j.star});
+function futureNeutral(r){ const F=r.future; return {field:W.FUTURE_FIELD[F.field], way:F.way?W.FUTURE_WAY[F.way]:null, fix:W.FUTURE_FIX[F.fix],
+  tests:F.tests, fn:F.fn, fp:F.fp, work:{name:F.work.name,fit:F.work.fit,risk:F.work.risk,fix:F.work.fix}, top3:F.top3.map(neutJob), top:F.ranked.slice(0,10).map(neutJob)}; }
 const ROLE2ID={"용신":"core","희신":"charge","병신":"overload","약신":"recovery"};
 const TOOL2ID={"명리학":"t_model","구성학":"t_rhythm","지문학":"t_fp"};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -3119,6 +3277,9 @@ function jobWhy(w, r){
   if((m=w.match(/^대운 (.+)운$/))) return "10년 발달 시즌 주축 · "+B.GRP[GRP2ID[m[1]]].name;
   if((m=w.match(/^대운 (.+)$/))) return "발달 시즌의 "+m[1].split("·").map(g=>B.SYS[GOD2SYS[g]].name).join("·");
   if((m=w.match(/^용신 .\((.+)\)$/))) return "핵심 강점 회로 · "+B.GRP[GRP2ID[m[1]]].name;
+  if((m=w.match(/^희신 .\((.+)\)$/))) return "강점 충전원 · "+B.GRP[GRP2ID[m[1]]].name;
+  if((m=w.match(/^약신 .\((.+)\)$/))) return "회복 열쇠 · "+B.GRP[GRP2ID[m[1]]].name;
+  if((m=w.match(/^병신 .\((.+)\) 감점$/))) return "과부하 요인 · "+B.GRP[GRP2ID[m[1]]].name;
   if(/일주 DB$/.test(w)) return "타고난 성향 DB";
   if(/^신약 · /.test(w)) return "환경반응형 · 학문·자격형";
   if(/왕신 제어/.test(w)) return "핵심 강점 회로";
@@ -3177,7 +3338,7 @@ function toProfile(r, opt){
     age:clone(r.age), stage:clone(r.stage), stages:W.STAGES.map(s=>({id:s.id,short:s.short})),
     temperament:{img:sp.img, key:sp.key.slice(), nature:sp.nature, strong:sp.strong, caution:sp.caution, kid:sp.kid},
     mode: r.ys.isStrong? "self":"env",
-    axes, axisRole:{core:EL2AX[r.ys.yongsin], charge:EL2AX[r.ys.huisin], overload:EL2AX[r.ys.gisin], recovery:EL2AX[r.ys.yaksin]},
+    axes, future:futureNeutral(r), axisRole:{core:EL2AX[r.ys.yongsin], charge:EL2AX[r.ys.huisin], overload:EL2AX[r.ys.gisin], recovery:EL2AX[r.ys.yaksin]},
     axisLife:Object.fromEntries(Object.keys(EL2AX).map(e=>[EL2AX[e],{use:W.ELEM[e].use, env:W.ELEM[e].env, subj:W.ELEM[e].subj, over:W.ELEM[e].over}])),
     systems, groups, sysTop, guide, isElem,
     sysText:Object.fromEntries(Object.keys(GOD2SYS).map(g=>[GOD2SYS[g],{trait:W.TEN_GOD[g].trait, study:W.TEN_GOD[g].study, parent:W.TEN_GOD[g].parent, key:W.TEN_GOD[g].key}])),
@@ -3411,8 +3572,8 @@ function fpPage(p){
   ${fp.fingers.length?`<table class="grid fpt"><thead><tr><th></th>${["엄지","검지","중지","약지","소지"].map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>
   ${["L","R"].map(h=>`<tr><th>${h==="L"?"왼손":"오른손"}</th>${[1,2,3,4,5].map(n=>{const f=fp.fingers.find(x=>x.id===h+n); return `<td>${f?`<b>${f.t5}</b><br><small>${f.typeName}</small>`:"-"}</td>`;}).join("")}</tr>`).join("")}</tbody></table>`:""}
   ${fp.lobes?`<h3>학습 감각 순위</h3><div class="lobes">${fp.lobes.map((l,i)=>`<div class="lb${i===0?" on":""}"><small>${i+1}위</small><b>${l.style}</b><span>${l.desc}</span></div>`).join("")}</div>
-  <h3>다중지능 우위 순위 (상위 4)</h3><table class="grid"><thead><tr><th>순위</th><th>지능</th><th>강화 방법</th><th>참고 학과</th></tr></thead><tbody>
-  ${fp.mi.slice(0,4).map(m=>`<tr><td class="c"><b>${m.rank}</b></td><td><b>${m.mi}</b> <small>${m.finger} · ${m.t5}</small><br><small>${m.desc}</small></td><td><small>${m.tip}</small></td><td><small>${m.majors}</small></td></tr>`).join("")}</tbody></table>
+  <h3>다중지능 우위 순위 (상위 4)</h3><table class="grid"><thead><tr><th>순위</th><th>지능</th><th>강화 방법</th><th>미래 직업 예</th></tr></thead><tbody>
+  ${fp.mi.slice(0,4).map(m=>`<tr><td class="c"><b>${m.rank}</b></td><td><b>${m.mi}</b> <small>${m.finger} · ${m.t5}</small><br><small>${m.desc}</small></td><td><small>${m.tip}</small></td><td><small>${W.MI_FUTURE[m.mi].join(", ")}</small></td></tr>`).join("")}</tbody></table>
   <p class="small">※ 순위는 지문 유형의 상대적 강도 기준입니다. 절대 능력치가 아니라 '먼저 발달시키기 쉬운 순서'로 읽어 주세요. 지문 유형과 뇌 부위의 직접적 대응은 과학적으로 확립되지 않아, 이 리포트는 학습 스타일 참고용으로만 씁니다.</p>`:`<p class="small">※ 대표 유형만 입력되어 열 손가락 기반 다중지능 순위는 생략되었습니다.</p>`}
   `);
 }
@@ -3569,7 +3730,7 @@ function roadmapPage(p){
     ["애니어그램 · "+p.final.ennea+"번",Object.entries(W.ENNEA_JOBS[p.final.ennea]).map(([g,v])=>`${g} ${v}`).join(" / ")],
     ["홀랜드 · "+p.final.holland[0],Object.entries(W.HOLLAND[p.final.holland[0]].jobs).map(([g,v])=>`${g} ${v}`).join(" / ")]].concat(p.fp?[["지문 · "+p.fp.domT3,Object.entries(W.FP_JOBS[p.fp.domT3]).map(([g,v])=>`${g} ${v}`).join(" / ")]]:[]);
   return page(p,"SECTION 11 · 백워드 로드맵","비전 → 직업 → 학과",`
-  <p class="small">와이튜브 진로 백워드 디자인: '성적에 맞는 대학'이 아니라 '되고 싶은 나'에서 거꾸로 설계합니다. 직업은 <b>핵심 강점 회로와 타고난 에너지 구조</b>를 중심으로 점수를 매기고, MBTI·애니어그램·홀랜드·리듬·지문 일치도를 보조 점수로 더했어요.</p>
+  <p class="small">와이튜브 진로 백워드 디자인: '성적에 맞는 대학'이 아니라 '되고 싶은 나'에서 거꾸로 설계합니다. 직업은 <b>핵심 강점 회로와 타고난 에너지 구조</b>를 중심으로 점수를 매기고, 리듬 일치도를 보조로 더했어요. MBTI·애니어그램·홀랜드·지문은 실제 검사 결과가 있을 때만 반영해요.</p>
   <div class="axisbox"><div><small>핵심 강점 회로의 진로 방향</small><b>${GRP(jr.coreGrp).name}</b><span>${GRP(jr.coreGrp).career}</span></div>
   <div><p class="small">상위 15개 직업 계열: ${jr.macroOrder.map(g=>g+" "+Math.round(jr.macro[g]/tot*100)+"%").join(" / ")}</p></div></div>
   <table class="grid jobt"><thead><tr><th>순위</th><th>직업</th><th>계열</th><th>추천 학과</th><th>근거</th></tr></thead><tbody>
@@ -3577,6 +3738,34 @@ function roadmapPage(p){
   <h3>도구별로 보는 추천 학과</h3>
   ${kv(rows)}
   ${note("다음 단계 일정",`${pre?`지금은 직업을 정하는 시기가 아니라 <b>위 직업과 관련된 경험을 넓히는 시기</b>예요. 책·체험·영상으로 1~3순위 직업을 접하게 해 주세요. `:""}중학교 입학 ${tm.schoolStart+6}년 · 고교 선택 ${tm.schoolStart+8}년 · 대입 ${tm.hsGradYear+1}학년도. 중3 이후 성적을 입력하면 대학 5단계 매칭(인서울 최상위~지방사립)을 추가로 제공합니다.`)}
+  `);
+}
+
+function futurePage(p){
+  const F=p.future;
+  return page(p,"SECTION 11 · 미래 직업","10~15년 후 미래 직업 순위",`
+  <p class="small">AI·로봇, 초고령화, 에너지 전환이 바꿀 2036~2041년의 직업 50개를 타고난 강점 구조와 견준 순위예요. AI 대체 위험과 전망은 와이튜브 가이드의 판단이며 통계 예측이 아닙니다.</p>
+  ${kv([["중심 분야",F.field]].concat(F.way?[["나의 무기",F.way]]:[],[["맡으면 빛나는 일",F.fix]]))}
+  <table class="grid jobt"><thead><tr><th>순위</th><th>미래 직업</th><th>계열</th><th>추천 학과</th><th>AI 대체</th></tr></thead><tbody>
+  ${F.top.map((j,i)=>`<tr class="${i===0?"hl":""}"><td class="c"><b>${i+1}</b></td><td><b>${esc(j.job)}</b><br><small>${esc(j.role)}</small></td><td>${j.group}</td><td><small>${esc(j.majors)}</small></td><td class="c"><small>${j.risk}</small></td></tr>`).join("")}</tbody></table>
+  ${note("이렇게 조합해 보세요",`<b>${F.field}</b> 분야를 중심에 두고${F.way?`, <b>${F.way}</b>을 무기로 삼아`:""} <b>${F.fix}</b>을 맡으면 강점이 또렷해집니다. 직업 이름보다 '어떤 문제를 푸는 사람인가'를 먼저 보세요.`)}
+  `);
+}
+function futureDiagPage(p){
+  const F=p.future, N="검사 필요";
+  return page(p,"SECTION 11 · 통합 진단서","미래 진로 통합 진단서",`
+  ${kv([["심리검사",`MBTI ${F.tests.mbti||N} · 에니어그램 ${F.tests.ennea?F.tests.ennea+"유형":N} · 홀랜드 ${F.tests.holland||N} · 지문 ${F.fp?F.fp.main+(F.fp.sub?"·"+F.fp.sub:""):N}`]])}
+  <h3>핵심 진로 설계 공식</h3>
+  <table class="grid"><thead><tr><th>축</th><th>타고난 강점</th><th>생각하는 방식(MBTI)</th><th>지문(엄지)</th></tr></thead><tbody>
+  <tr><td><b>무엇을</b><br><small>핵심 산업</small></td><td>${F.field}</td><td>${F.fn?F.fn.domT:N}</td><td>${F.fp?F.fp.what:N}</td></tr>
+  <tr><td><b>어떻게</b><br><small>핵심 무기</small></td><td>${F.way||"상담에서 확인"}</td><td>${F.fn?F.fn.auxT:N}</td><td>${F.fp?(F.fp.how||"보조 엄지 확인"):N}</td></tr>
+  <tr><td><b>어떤 문제를</b><br><small>틈새·AI 보완</small></td><td>${F.fix}</td><td>${F.fn?F.fn.infT+" (AI로 보완)":N}</td><td>${F.fp?F.fp.fix:N}</td></tr></tbody></table>
+  <h3>최종 추천 미래 직업 TOP 3 <small>(AI 대체 위험 '낮음' 기준)</small></h3>
+  <table class="grid jobt"><tbody>${F.top3.map((j,i)=>`<tr class="${i===0?"hl":""}"><td class="c"><b>${i+1}</b></td><td><b>${esc(j.job)}</b><br><small>${esc(j.role)}</small></td><td><small>${esc(j.majors)}</small></td></tr>`).join("")}</tbody></table>
+  <h3>일하는 방식 — ${F.work.name}</h3>
+  ${kv([["잘 맞는 일",F.work.fit],["주의할 점",F.work.risk],["보완 방법",F.work.fix]])}
+  <h3>6개월 실행 계획</h3>
+  ${kv(W.futurePlan(F,p.stage.id==="adult"))}
   `);
 }
 
@@ -3646,7 +3835,7 @@ function counselPage(p){
 W.renderBrainReport=function(p, opt){
   opt=opt||{};
   const sv=(p.survey&&W.Survey)?W.Survey.reportPages(p.survey,(k,t,b,o)=>page(p,k,t,b,o),{predMbti:p.psych.mbti.type}):{main:"",counsel:""};
-  const parts=[cover(p), summary(p), mapPage(p), systemsPage(p), rhythmPage(p), fpPage(p), psychPage(p), crossPage(p), sv.main, checklistPage(p), seasonPage(p), yearPage(p), monthPages(p), stagePage(p), roadmapPage(p), coachPage(p), finalPage(p)];
+  const parts=[cover(p), summary(p), mapPage(p), systemsPage(p), rhythmPage(p), fpPage(p), psychPage(p), crossPage(p), sv.main, checklistPage(p), seasonPage(p), yearPage(p), monthPages(p), stagePage(p), futurePage(p), futureDiagPage(p), roadmapPage(p), coachPage(p), finalPage(p)];
   if(opt.counsel){ parts.push(counselPage(p)); if(sv.counsel) parts.push(sv.counsel); parts.push(seasonAllPage(p)); }
   return parts.join("");
 };
