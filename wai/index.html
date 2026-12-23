@@ -323,7 +323,7 @@ table{border-collapse:collapse;width:100%}
   </fieldset>
   <fieldset><legend>리포트 설정</legend>
     <div class="row"><label>분석 연도<input id="ry" type="number" min="2000" max="2100"></label><label>작성일<input id="bd" type="date"></label></div>
-    <div class="row"><label>용신 산출 기준<select id="ysTheory"><option value="simmyeong">심명 이론(기본)</option><option value="classic">고전 통관</option></select></label><label>용신 직접 지정<select id="ysOv"><option value="">자동 계산</option><option value="목">목(木)</option><option value="화">화(火)</option><option value="토">토(土)</option><option value="금">금(金)</option><option value="수">수(水)</option></select></label></div>
+    <div class="row"><label>용신 산출 기준<select id="ysTheory"><option value="core">사주코어(기본)</option><option value="daerip">심명 대립 이론(참고용)</option></select></label><label>용신 직접 지정<select id="ysOv"><option value="">자동 계산</option><option value="목">목(木)</option><option value="화">화(火)</option><option value="토">토(土)</option><option value="금">금(金)</option><option value="수">수(水)</option></select></label></div>
     <label id="ysReasonWrap">지정 근거 (리포트 '용신 근거'에 들어가요)<textarea id="ysReason" rows="2" placeholder="예: 금생수로 수가 강하고 목생화로 화도 강해, 화를 설기하고 수를 극하는 토를 용신으로 삼음"></textarea></label>
     <p class="hint" id="ysAutoHint"></p>
     <label style="margin-top:8px">담당 컨설턴트<input id="consultant" value="와이튜브 대표 서지원"></label>
@@ -787,8 +787,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 //# sourceMappingURL=jspdf.umd.min.js.map
 
 </script>
-<script>
-/* ============================================================
+<script>/* ============================================================
    saju-core.js — 사주코어 계산 엔진 (순수 로직, DOM 의존 없음)
    -------------------------------------------------------------
    와이튜브 "평생 사주 기반 인생 설계" 플랫폼의 공통 엔진.
@@ -804,10 +803,18 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
      <\/script>
 
    * 원본 saju-core.html에서 계산 로직을 옮긴 공통 엔진입니다.
-   * 통일본 v2026.11.26 (SCM·gunghapcore·평생앱 공용) — 아래 항목이 확정 반영됨
+   * 통일본 v2026.12.23 (SCM·gunghapcore·평생앱 공용) — 아래 항목이 확정 반영됨
+   *  - 지지 십성의 음양은 지장간 본기로 판단: 子=癸, 亥=壬, 巳=丙, 午=丁 (2026.12.23)
      ① 자시는 정자시로 고정 (23:30부터 다음날 일주, jasiMode 인자는 무시)
      ② 시지는 한국 표준시 30분 보정 (자시 23:30~01:29 … 해시 21:30~23:29)
      ③ 희신 = 용신을 생하는 오행 (whoGenerates(yongsin))
+        단, 너무 왕한 오행(원국 최강, 동점 1위 포함)은 희신으로 쓰지 않음 → 왕신을 극하거나 설기하는 다른 오행으로 대체,
+        대체할 오행이 없으면 huisin = null (2026.12.20 확정 · huisinNote에 사유)
+     ⑨ 조화 용신 (2026.12.20 확정, 기본값): 왕신이 전체 세력의 45% 이상으로 '너무 왕할 때'만 적용.
+        왕신을 극하는 오행이 충분하면(세력 2 이상) 그 오행이 용신, 약하거나 없으면 왕신이 극하는 오행이 용신.
+        원칙: 왕한 오행은 병신이거나 병신을 생하는 오행 (설기 오행은 용신으로 쓰지 않음).
+        종격: 너무 왕한데 왕신을 극하는 오행이 원국에 전혀 없으면 왕신을 따름(종왕·종강·종아·종재·종살격, 용신 = 왕신).
+        너무 왕하지 않으면 아래 ④·⑦ 등 억부 규칙 그대로. 희신 = 용신을 생하는 오행(너무 왕한 오행이면 교체).
      ④ 신약 + 관성이 최강 오행이면 비겁(일간 오행)을 용신으로 (통관보다 우선)
      ⑤ 서머타임·표준시 변경 보정 (1948~51, 1955~60, 1987~88 서머타임 / 1954.3~1961.8 UTC+8:30)
         → 입력은 "그때 시계가 가리킨 시각". 엔진이 동경135도(UTC+9) 기준 시각으로 바꾼 뒤 계산 (2026.11.07 확정)
@@ -1098,6 +1105,19 @@ function detectYukhap(branchPositions){
   return { bonus, notes };
 }
 
+// 용신 규칙: 'harmony' = 조화 용신(2026.12.20 기본값), 'legacy' = 이전 억부 규칙(v2026.11.26)
+let YONGSIN_RULE = 'harmony';
+// 조화 용신에서 '충분하다'고 보는 세력 기준 (천간·지지 한 글자 = 1, 월지 = 2)
+let HARMONY_ENOUGH = 2;
+// '너무 왕하다' 기준: 왕신 세력이 전체의 45% 이상 (2026.12.20 확정)
+let HARMONY_RATIO = 0.45;
+function setYongsinRule(rule, enough, ratio){
+  if(rule === 'harmony' || rule === 'legacy') YONGSIN_RULE = rule;
+  if(typeof enough === 'number') HARMONY_ENOUGH = enough;
+  if(typeof ratio === 'number') HARMONY_RATIO = ratio;
+  return { rule: YONGSIN_RULE, enough: HARMONY_ENOUGH, ratio: HARMONY_RATIO };
+}
+
 function computeYongsin(saju, hasTime){
   const counts = {"목":0,"화":0,"토":0,"금":0,"수":0};
   counts[STEM_ELEM[saju.year.stem]]++;
@@ -1149,44 +1169,107 @@ function computeYongsin(saju, hasTime){
   const gwanElem = whoControls(dayElem);
   const jaeElem = CONTROLS[dayElem];                 // 일간이 극하는 오행 = 재성
   const bigeopOthers = counts[dayElem] - 1;          // 일간 자신을 뺀 비겁 세력
-  let yongsin, reason;
-  // ⑦ 재다신약 (2026.11.26 확정): 재를 극하는 비겁을 용신으로 (희신은 비겁을 생하는 인성).
-  //    일간 말고 비겁이 없으면, 재의 기운을 빼주는(설기) 관성을 용신으로.
-  //    (인성은 왕한 재에 극을 당해 힘을 못 쓴다 — 재극인)
-  const jaeda = !isStrong && strongest === jaeElem && (bigeopOthers > 0 || counts[gwanElem] > 0);
-  if(jaeda && bigeopOthers > 0){
-    yongsin = dayElem;
-    reason = `재다신약 — 가장 강한 ${strongest}(재성)에 일간이 눌려 있고, 인성은 재에 극을 당해 힘을 못 씁니다. 재를 직접 막아 주는 ${dayElem}(비겁)을 용신으로, 비겁을 생하는 인성을 희신으로 삼습니다.`;
-  } else if(jaeda){
-    yongsin = gwanElem;
-    reason = `재다신약 — 일간 말고는 비겁이 없어, 왕한 ${strongest}(재성)의 기운을 빼 주는(설기) ${gwanElem}(관성)을 용신으로 삼습니다.`;
-  } else if(!isStrong && strongest === gwanElem){
-    yongsin = dayElem;
-    reason = `신약 사주 — 가장 강한 ${strongest}(관성)이 일간 ${dayElem}을 극해 약하게 만들고 있으므로, 눌린 ${dayElem}(비겁)을 용신으로 삼아 직접 힘을 세웁니다.`;
-  } else if(tonggwan && counts[tonggwan.mediator] > 0){
-    yongsin = tonggwan.mediator;
-    reason = `통관 우선 — ${tonggwan.note}`;
-  } else if(isStrong){
-    const controller = whoControls(strongest);
-    if(counts[controller] > 0){
-      yongsin = controller;
-      reason = `신강 사주 — 가장 강한 ${strongest} 기운을 직접 제어하는 ${controller} 기운을 억부용신으로 삼습니다.`;
+  let yongsin, reason, harmony = null;
+  const wangRatio = total > 0 ? counts[strongest] / total : 0;
+  const tooStrong = YONGSIN_RULE === 'harmony' && wangRatio >= HARMONY_RATIO;
+  if(tooStrong){
+    // ---- 조화 용신 (대표님 이론 2026.12.20 확정) — 왕신이 '너무 왕할 때'(전체 세력의 HARMONY_RATIO 이상)만 적용 ----
+    //  · 왕신을 극하는 오행이 원국에 충분하면(세력 HARMONY_ENOUGH 이상) 그 오행을 용신으로.
+    //  · 극하는 오행이 약하면(0 초과, 2 미만), 왕신이 극하는 오행을 용신으로 (왕신 = 병신).
+    //  · 극하는 오행이 전혀 없으면 종격 — 왕신을 따라 왕신 자체가 용신.
+    //  · 원칙: 왕한 오행은 병신이거나 병신을 생하는 오행이어야 한다.
+    //      극 용신 → 병신은 설기 오행, 왕신이 그 병신을 생함 / 왕신이 극하는 오행 용신 → 왕신이 곧 병신.
+    //    (설기 오행을 용신으로 쓰면 왕신이 병신의 생을 받는 쪽이 되어 원칙에 어긋나므로 용신으로 쓰지 않는다.
+    //     설기 오행은 '왕신이 극하는 오행' 용신일 때 자연스럽게 희신이 된다.)
+    //  · 너무 왕하지 않으면 아래 억부 규칙(이전 방식)을 그대로 쓴다. 예: 1974.4.10 23:40 — 토 30% → 수 용신·금 희신.
+    const wang = strongest;
+    const wangSide = elementRelationGroup(dayElem, wang);
+    const geuk = whoControls(wang), target = CONTROLS[wang];
+    const enough = counts[geuk] >= HARMONY_ENOUGH;
+    const fmt = n => Math.round(n*100)/100;
+    const eul = el => (el==='목'||el==='금') ? `${el}을` : `${el}를`;
+    // 종격 판정 때 극하는 오행이 비겁이면 일간 자신은 세지 않음 (종재격: 일간 말고 비겁이 없을 때)
+    const geukForJong = counts[geuk] - (geuk === dayElem ? 1 : 0);
+    if(geukForJong <= 0){
+      // ---- 종격(從格) (대표님 이론 2026.12.20 확정) ----
+      // 태왕·태약(왕신이 너무 왕함)이면서 왕신을 극하는 오행이 원국에 전혀 없을 때만 종격. 극하는 오행이 있으면 종격이 아니다.
+      // 용신 = 왕신을 따름: 비겁 → 종왕격, 인성 → 종강격, 식상 → 종아격, 재성 → 종재격, 관성 → 종살격
+      const JONG = {"비겁":"종왕격","인성":"종강격","식상":"종아격","재성":"종재격","관성":"종살격"};
+      yongsin = wang;
+      reason = `종격(${JONG[wangSide]}) — 원국에서 ${wang}(${wangSide}) 기운이 전체 세력의 ${Math.round(wangRatio*100)}%로 너무 왕하고, `
+        + `${wang}을(를) 극하는 ${geuk} 기운이 원국에 ${geuk === dayElem ? '일간 말고는 ' : ''}전혀 없어 왕한 기운을 따릅니다. ${eul(wang)} 용신으로 삼습니다.`;
+      reason = reason.replace(/(목|금)을\(를\)/g,'$1을').replace(/(화|토|수)을\(를\)/g,'$1를');
+      harmony = { jong: JONG[wangSide], wang, wangSide, ratio: wangRatio, geuk, target, enough:false, threshold: HARMONY_ENOUGH, ratioThreshold: HARMONY_RATIO };
     } else {
-      yongsin = GENERATES[strongest];
-      reason = `신강 사주이나 ${strongest}을 극하는 오행이 원국에 없어, 대신 ${strongest}의 기운을 자연스럽게 빼주는(설기) ${GENERATES[strongest]} 기운을 용신으로 삼습니다.`;
+    yongsin = enough ? geuk : target;
+    reason = `조화 용신 — 원국에서 ${wang}(${wangSide}) 기운이 전체 세력의 ${Math.round(wangRatio*100)}%로 너무 왕합니다. `
+      + (enough
+        ? `왕한 ${wang}을(를) 극하는 ${geuk} 기운이 원국에 충분해(세력 ${fmt(counts[geuk])}) ${eul(geuk)} 용신으로 삼습니다.`
+        : `왕한 ${wang}을(를) 극하는 ${geuk} 기운이 약해(세력 ${fmt(counts[geuk])}), ${wang}이(가) 극하는 ${eul(target)} 용신으로 삼고 ${wang}을(를) 병신으로 봅니다.`);
+    reason = reason.replace(/(목|금)이\(가\)/g,'$1이').replace(/(화|토|수)이\(가\)/g,'$1가').replace(/(목|금)을\(를\)/g,'$1을').replace(/(화|토|수)을\(를\)/g,'$1를');
+    harmony = { wang, wangSide, ratio: wangRatio, geuk, target, enough, threshold: HARMONY_ENOUGH, ratioThreshold: HARMONY_RATIO };
     }
   } else {
-    if(counts[inseongElem] > 0){
-      yongsin = inseongElem;
-      reason = `신약 사주 — 일간을 생조하는 인성(${inseongElem}) 기운으로 힘을 보강합니다.`;
-    } else {
+    // ---- 억부 규칙(④·⑦ 등) — 왕신이 너무 왕하지 않거나 YONGSIN_RULE = 'legacy'일 때 사용 ----
+    // ⑦ 재다신약 (2026.11.26 확정): 재를 극하는 비겁을 용신으로 (희신은 비겁을 생하는 인성).
+    //    일간 말고 비겁이 없으면, 재의 기운을 빼주는(설기) 관성을 용신으로.
+    //    (인성은 왕한 재에 극을 당해 힘을 못 쓴다 — 재극인)
+    const jaeda = !isStrong && strongest === jaeElem && (bigeopOthers > 0 || counts[gwanElem] > 0);
+    if(jaeda && bigeopOthers > 0){
       yongsin = dayElem;
-      reason = `신약 사주이나 인성(${inseongElem})이 원국에 없어, 비겁(${dayElem})으로 직접 힘을 보강합니다.`;
+      reason = `재다신약 — 가장 강한 ${strongest}(재성)에 일간이 눌려 있고, 인성은 재에 극을 당해 힘을 못 씁니다. 재를 직접 막아 주는 ${dayElem}(비겁)을 용신으로, 비겁을 생하는 인성을 희신으로 삼습니다.`;
+    } else if(jaeda){
+      yongsin = gwanElem;
+      reason = `재다신약 — 일간 말고는 비겁이 없어, 왕한 ${strongest}(재성)의 기운을 빼 주는(설기) ${gwanElem}(관성)을 용신으로 삼습니다.`;
+    } else if(!isStrong && strongest === gwanElem){
+      yongsin = dayElem;
+      reason = `신약 사주 — 가장 강한 ${strongest}(관성)이 일간 ${dayElem}을 극해 약하게 만들고 있으므로, 눌린 ${dayElem}(비겁)을 용신으로 삼아 직접 힘을 세웁니다.`;
+    } else if(tonggwan && counts[tonggwan.mediator] > 0){
+      yongsin = tonggwan.mediator;
+      reason = `통관 우선 — ${tonggwan.note}`;
+    } else if(isStrong){
+      const controller = whoControls(strongest);
+      if(counts[controller] > 0){
+        yongsin = controller;
+        reason = `신강 사주 — 가장 강한 ${strongest} 기운을 직접 제어하는 ${controller} 기운을 억부용신으로 삼습니다.`;
+      } else {
+        yongsin = GENERATES[strongest];
+        reason = `신강 사주이나 ${strongest}을 극하는 오행이 원국에 없어, 대신 ${strongest}의 기운을 자연스럽게 빼주는(설기) ${GENERATES[strongest]} 기운을 용신으로 삼습니다.`;
+      }
+    } else {
+      if(counts[inseongElem] > 0){
+        yongsin = inseongElem;
+        reason = `신약 사주 — 일간을 생조하는 인성(${inseongElem}) 기운으로 힘을 보강합니다.`;
+      } else {
+        yongsin = dayElem;
+        reason = `신약 사주이나 인성(${inseongElem})이 원국에 없어, 비겁(${dayElem})으로 직접 힘을 보강합니다.`;
+      }
     }
-  }
 
+  }
   // ---- 희신/병신/약신: 용신 중심 4신 체계 (희신=용신을 생함, 병신=용신을 극함, 약신=병신을 극함) ----
-  const huisin = whoGenerates(yongsin);     // 용신을 생하는 오행 = 희신
+  // 희신 = 용신을 생하는 오행. 단 그것이 너무 왕한 오행이면(조화 용신에서 설기 용신일 때 등) 아래 규칙으로 교체.
+  //  ※ 극·설기 짝을 희신으로 쓰지 않는 이유: 설기 오행은 항상 극 오행을 극하므로, 극 용신에 설기 희신을 두면 희신 = 병신이 됨.
+  let huisin = whoGenerates(yongsin);
+  // 대표님 이론(2026.12.20 확정): 너무 왕한 오행(원국 최강 오행, 동점 1위 포함)은 희신으로 쓰지 않는다.
+  //   희신 후보가 최강 오행이면, 그 왕한 기운을 줄이는 다른 오행으로 바꾼다
+  //   (용신이 설기 오행이면 왕신을 극하는 오행, 용신이 극 오행이면 왕신을 설기하는 오행).
+  //   대체 후보도 최강 오행이거나 용신과 같으면 희신을 두지 않는다(null).
+  let huisinNote = "";
+  const topCount = counts[strongest];
+  const isTooStrong = el => el != null && counts[el] === topCount;
+  if(isTooStrong(huisin)){
+    const original = huisin;
+    const wang = original; // 희신 후보 = 왕신
+    const reducers = [whoControls(wang), GENERATES[wang]];   // 왕신을 극하는 오행, 설기하는 오행
+    const alt = reducers.find(el => el !== yongsin && !isTooStrong(el)) || null;
+    huisin = alt;
+    const iga = el => (el==='목'||el==='금') ? `${el}이` : `${el}가`;
+    const eulreul = el => (el==='목'||el==='금') ? `${el}을` : `${el}를`;
+    huisinNote = alt
+      ? `희신 후보인 ${iga(original)} 원국에서 가장 왕한 오행이라 희신으로 쓰지 않고, 왕한 ${original} 기운을 ${alt === whoControls(wang) ? '극해' : '설기해'} 주는 ${eulreul(alt)} 희신으로 삼습니다.`
+      : `희신 후보인 ${iga(original)} 원국에서 가장 왕한 오행이라 희신으로 쓰지 않습니다. 왕한 기운을 줄여 줄 다른 오행도 용신과 겹치거나 함께 왕해서 이 사주는 희신을 두지 않습니다.`;
+  }
   const gisin = whoControls(yongsin);       // 용신을 극하는 오행 = 병신
   const gusin = whoControls(gisin);         // 병신을 극하는 오행 = 약신
 
@@ -1214,7 +1297,8 @@ function computeYongsin(saju, hasTime){
 
   return {
     counts, total, isStrong, group1, group2, strongest, weakest,
-    yongsin, reason, huisin, gisin, gusin, tonggwan, byeongyak,
+    yongsinRule: YONGSIN_RULE, harmony,
+    yongsin, reason, huisin, huisinNote, gisin, gusin, tonggwan, byeongyak,
     samhapNotes: samhap.notes.concat(yukhap.notes), season, johuNote
   };
 }
@@ -1479,7 +1563,7 @@ function analyzePillarStrength(saju, hasTime){
     // 간지 유틸
     gzFromIndex, findGZIndex,
     // 사주 산출 (+ 서머타임·옛 표준시 보정)
-    computeSaju, normalizeToKST, ENGINE_VERSION: 'v2026.11.26',
+    computeSaju, normalizeToKST, setYongsinRule, ENGINE_VERSION: 'v2026.12.23',
     // 용신(억부·조후·통관·병약) 분석
     computeYongsin,
     // 십신 / 12운성
@@ -1976,7 +2060,7 @@ window.WAI.ILJU_SUM={"갑자": {"core": "지장간의 본기(本氣) = 계(癸)�
 /* ============================================================
    wai-engine.js — WAI 종합 성향 분석 엔진
    - saju-core.js(원본, 무수정)를 불러와 그 위에 확장
-   - 확정 규칙: 희신=용신을 생하는 오행(fixYongsin), 대운·세운·월운 십성/4신은 지지 기준,
+   - 확정 규칙: 용신·희신=사주코어 판정(fixYongsin), 대운·세운·월운 십성/4신은 지지 기준,
      12운성 강약은 심명 12운성 비대칭 모델(양간 완만형/음간 급변형), 정자시 기본
    - 구성학: 본명성·월명성(절입 기준)·일명성(동지/하지 인근 갑자일 기준 순·역행)·시명성
    - MBTI·애니어그램·홀랜드: 서지원 대표 60갑자 매핑 DB(70%) + 사주 구조 보정(30%)
@@ -2043,7 +2127,8 @@ function wangControl(ys, dayElem){
   return {yongsin:X, reason, wang:top};
 }
 function applyYongsinTheory(ys, mode, dayElem){
-  if(mode==="classic") return ys;
+  // 2026.12.23 확정: 기본은 사주코어 용신 그대로. 대립·왕신 제어 이론은 'daerip'을 고를 때만 참고용으로 쓴다.
+  if(mode!=="daerip") return ys;
   const wc=dayElem?wangControl(ys, dayElem):null;
   if(wc) return Object.assign({}, ys, {yongsin:wc.yongsin, reason:wc.reason, simmyeong:wc, tonggwan:null, byeongyak:null});
   const sm=simmyeongYongsin(ys); if(!sm) return ys;
@@ -2051,7 +2136,8 @@ function applyYongsinTheory(ys, mode, dayElem){
 }
 /* ---------- 용신 4신 정정 ---------- */
 function fixYongsin(ys){
-  const y=ys.yongsin, hui=whoGen(y), gi=whoCtl(y), yak=whoCtl(gi);
+  // 사주코어 결과를 그대로 쓸 때는 희신도 사주코어 판정(너무 왕한 오행 제외, 없으면 null)을 따른다
+  const y=ys.yongsin, hui=(ys.manual||ys.simmyeong)?whoGen(y):ys.huisin, gi=whoCtl(y), yak=whoCtl(gi);
   return Object.assign({}, ys, {huisin:hui, gisin:gi, gusin:yak, yaksin:yak});
 }
 function godRole(elem, ys){
@@ -2377,7 +2463,7 @@ function diffLetters(a,b){ return a.split("").map((c,i)=>c!==b[i]?c+"↔"+b[i]:n
 /* ---------- 메인 ---------- */
 function analyze(inp){
   const saju=S.computeSaju(inp.y,inp.m,inp.d,inp.hasTime?inp.hour:12,inp.hasTime?inp.minute:0,inp.hasTime,inp.gender,inp.jasi||"unified");
-  const ysAuto=fixYongsin(applyYongsinTheory(S.computeYongsin(saju, inp.hasTime), inp.yongsinTheory||"simmyeong", S.STEM_ELEM[saju.day.stem]));
+  const ysAuto=fixYongsin(applyYongsinTheory(S.computeYongsin(saju, inp.hasTime), inp.yongsinTheory||"core", S.STEM_ELEM[saju.day.stem]));
   let ys=ysAuto;
   if(inp.yongsinOverride && ELEMS.includes(inp.yongsinOverride)){
     ys=fixYongsin(Object.assign({}, ysAuto, {yongsin:inp.yongsinOverride,
@@ -2556,7 +2642,7 @@ function summary(r){
 
 function sajuPage(r){
   const sj=r.saju, ys=r.ys, ilju=r.psych.ilju; const sum=W.ILJU_SUM[ilju]; const sp=W.STEM_PROFILE[S.STEMS[sj.day.stem]];
-  const four=[["용신","핵심 기운",ys.yongsin,"아이의 성장을 이끌고 균형을 맞추는 가장 중요한 기운"],["희신","돕는 기운",ys.huisin,"용신을 생해 주는 긍정적인 에너지"],["병신","주의 기운",ys.gisin,"용신을 흔들 수 있어 조절이 필요한 기운"],["약신","보완 기운",ys.yaksin,"병신이 강해질 때 눌러 주는 약 같은 기운"]];
+  const four=[["용신","핵심 기운",ys.yongsin,"아이의 성장을 이끌고 균형을 맞추는 가장 중요한 기운"],["희신","돕는 기운",ys.huisin,(ys.huisinNote&&!ys.manual&&!ys.simmyeong)?"너무 왕한 기운을 조절해 용신을 돕는 에너지":"용신을 생해 주는 긍정적인 에너지"],["병신","주의 기운",ys.gisin,"용신을 흔들 수 있어 조절이 필요한 기운"],["약신","보완 기운",ys.yaksin,"병신이 강해질 때 눌러 주는 약 같은 기운"]];
   return page(r,"SECTION 1 · 명리학","타고난 기질과 에너지",`
   <div class="two w64">
     <div>${pillarTable(r)}<p class="small">※ 전통 방식대로 오른쪽부터 년·월·일·시 순으로 배치했습니다. 셋째 줄은 일간 기준 12운성입니다.</p></div>
@@ -2568,7 +2654,7 @@ function sajuPage(r){
   <div class="two"><div>${kv([["강점",esc(sp.strong)],["주의할 점",esc(sp.caution)],["아이에게서 보이는 모습",esc(sp.kid)]])}</div>
   <div>${kv([["신강·신약",ys.isStrong?"신강 — 스스로의 힘이 강한 사주":"신약 — 주변 환경과 관계에서 힘을 얻는 사주"],[ys.manual?"용신 근거 (컨설턴트 지정)":"용신 근거",esc(ys.reason)],["조후",esc(ys.johuNote||"계절의 치우침이 크지 않습니다.")]])}</div></div>
   <h3>균형을 잡아주는 4가지 기운 (4신)</h3>
-  <div class="four">${four.map(f=>`<div class="f4" style="--ec:${W.ELEM[f[2]].color};--es:${W.ELEM[f[2]].soft}"><small>${f[0]} · ${f[1]}</small><b>${f[2]}(${W.ELEM[f[2]].han})</b><span>${f[3]}</span></div>`).join("")}</div>
+  <div class="four">${four.filter(f=>f[2]).map(f=>`<div class="f4" style="--ec:${W.ELEM[f[2]].color};--es:${W.ELEM[f[2]].soft}"><small>${f[0]} · ${f[1]}</small><b>${f[2]}(${W.ELEM[f[2]].han})</b><span>${f[3]}</span></div>`).join("")}</div>
   ${note("용신 "+ys.yongsin+" 기운을 생활에서 채우는 법",`<b>활동</b> ${W.ELEM[ys.yongsin].use}<br><b>환경</b> ${W.ELEM[ys.yongsin].env} · <b>잘 맞는 과목</b> ${W.ELEM[ys.yongsin].subj}<br><b>병신 ${ys.gisin} 기운이 강할 때</b> ${W.ELEM[ys.gisin].over} 이때는 약신 ${ys.yaksin} 기운의 활동(${W.ELEM[ys.yaksin].use.split(",")[0]})으로 눌러 주세요.`)}
   `);
 }
@@ -2819,7 +2905,7 @@ function counselPage(r){
   <h3>산출 근거</h3>
   ${kv([["원국",`${["year","month","day","hour"].map(k=>r.saju[k]?S.STEMS[r.saju[k].stem]+S.BRANCHES[r.saju[k].branch]:"—").join(" · ")} (년·월·일·시) · 자시 ${r.inp.jasi==="split"?"야자시 분리":"정자시"}`],
       ["오행 점수",EL_ORDER.map(e=>e+" "+(Math.round(r.ys.counts[e]*10)/10)).join(" · ")+` · 신${r.ys.isStrong?"강":"약"}`],
-      ["4신",`용신 ${r.ys.yongsin} · 희신 ${r.ys.huisin} · 병신 ${r.ys.gisin} · 약신 ${r.ys.yaksin}${r.ys.manual?" (컨설턴트 지정)":""}`],
+      ["4신",`용신 ${r.ys.yongsin} · 희신 ${r.ys.huisin||"없음"} · 병신 ${r.ys.gisin} · 약신 ${r.ys.yaksin}${r.ys.manual?" (컨설턴트 지정)":""}`],
       ["엔진 자동 용신",`${r.ysAuto.yongsin} — ${esc(r.ysAuto.reason)}${r.ys.manual?" → 리포트에는 컨설턴트 지정 용신을 적용":""}`],
       ["대운",`${r.saju.forward?"순행":"역행"} · 대운수 ${r.saju.dwStartAge}`],
       ["MBTI 예상",`${r.psych.mbti.type} (2순위 ${r.psych.mbti.alt}) · ${Object.entries(r.psych.mbti.pct).map(([k,v])=>k+v).join(" ")} · 60갑자 DB 70% + 사주 구조 30%`],
@@ -3117,7 +3203,7 @@ function renderCrossRef(r){
   const rows=[
     ["원국 (년·월·일·시)", ["year","month","day","hour"].map(k=>r.saju[k]?S.STEMS[r.saju[k].stem]+S.BRANCHES[r.saju[k].branch]:"—").join(" · ")],
     ["오행 → 5축", ["목","화","토","금","수"].map(e=>e+"="+ax(e)+" "+Math.round(r.ys.counts[e]*10)/10).join(" · ")],
-    ["4신 → 역할", `용신 ${r.ys.yongsin}=핵심 강점 회로(${ax(r.ys.yongsin)}) · 희신 ${r.ys.huisin}=강점 충전원 · 병신 ${r.ys.gisin}=과부하 요인 · 약신 ${r.ys.yaksin}=회복 열쇠`],
+    ["4신 → 역할", `용신 ${r.ys.yongsin}=핵심 강점 회로(${ax(r.ys.yongsin)}) · 희신 ${r.ys.huisin||"없음"}=강점 충전원 · 병신 ${r.ys.gisin}=과부하 요인 · 약신 ${r.ys.yaksin}=회복 열쇠`],
     ["신강/신약", (r.ys.isStrong?"신강 → 자기주도형":"신약 → 환경반응형")],
     ["십성 → 뇌 시스템", Object.keys(GOD2SYS).map(g=>g+"="+sys(g)).join(" · ")],
     ["원국 십성 분포", Object.keys(r.tg).map(g=>g+" "+r.tg[g]).join(" · ")],
@@ -3277,7 +3363,7 @@ function mapPage(p){
   </div>
   <div class="two">${kv([["강점",esc(t.strong)],["주의할 점",esc(t.caution)]])}${kv([["가장 큰 에너지",AX(B.AXIS_ORDER.slice().sort((a,b)=>p.axes[b]-p.axes[a])[0]).name+" — "+AX(B.AXIS_ORDER.slice().sort((a,b)=>p.axes[b]-p.axes[a])[0]).high],["가장 작은 에너지",AX(B.AXIS_ORDER.slice().sort((a,b)=>p.axes[a]-p.axes[b])[0]).name+" — "+AX(B.AXIS_ORDER.slice().sort((a,b)=>p.axes[a]-p.axes[b])[0]).low]])}</div>
   <h3>균형을 잡아 주는 네 가지 역할</h3>
-  <div class="four">${roles.map(k=>{ const A=AX(R[k]); return `<div class="f4" style="--ec:${A.color};--es:${A.soft}"><small>${B.ROLE[k].name}</small><b>${A.name}</b><span>${B.ROLE[k].desc}</span></div>`; }).join("")}</div>
+  <div class="four">${roles.filter(k=>R[k]).map(k=>{ const A=AX(R[k]); return `<div class="f4" style="--ec:${A.color};--es:${A.soft}"><small>${B.ROLE[k].name}</small><b>${A.name}</b><span>${B.ROLE[k].desc}</span></div>`; }).join("")}</div>
   ${note("핵심 강점 회로 '"+AX(R.core).name+"'를 생활에서 채우는 법",`<b>활동</b> ${life[R.core].use}<br><b>환경</b> ${life[R.core].env} · <b>잘 맞는 과목</b> ${life[R.core].subj}<br><b>과부하 요인 '${AX(R.overload).name}'이 커질 때</b> ${life[R.overload].over} 이때는 회복 열쇠 '${AX(R.recovery).name}' 활동(${life[R.recovery].use.split(",")[0]})으로 균형을 잡아 주세요.`)}
   `);
 }
@@ -4216,7 +4302,7 @@ function buildFormExtras(){
 function fill(s){
   $("name").value=s.name; $("gender").value=s.gender; $("y").value=s.y; $("m").value=s.m; $("d").value=s.d;
   $("time").value=s.time||"12:00"; $("notime").checked=!!s.notime; $("memo").value=s.memo||""; $("jasi").value=s.jasi||"unified";
-  if(s.ry) $("ry").value=s.ry; if(s.bd) $("bd").value=s.bd; if(s.consultant) $("consultant").value=s.consultant; $("ysOv").value=s.ysOv||""; $("ysTheory").value=s.ysTheory||"simmyeong"; $("ysReason").value=s.ysReason||""; syncYs();
+  if(s.ry) $("ry").value=s.ry; if(s.bd) $("bd").value=s.bd; if(s.consultant) $("consultant").value=s.consultant; $("ysOv").value=s.ysOv||""; $("ysTheory").value=s.ysTheory==="daerip"?"daerip":"core"; $("ysReason").value=s.ysReason||""; syncYs();
   W.FINGERS.forEach(f=>{ $("fp_"+f.id).value=(s.fp&&s.fp.fingers&&s.fp.fingers[f.id])||""; $("rc_"+f.id).value=(s.fp&&s.fp.rc&&s.fp.rc[f.id])||""; });
   $("fpquick").value=(s.fp&&s.fp.quick)||""; $("atdL").value=(s.fp&&s.fp.atdL)||""; $("atdR").value=(s.fp&&s.fp.atdR)||"";
   const a=s.actual||{}; $("aMbti").value=a.mbti||""; $("aEn").value=a.ennea||""; $("aWing").value=a.wing||""; $("aHol").value=a.holland||"";
@@ -4231,7 +4317,7 @@ function read(){
   const hol=($("aHol").value||"").toUpperCase().replace(/[^RIASEC]/g,"").slice(0,3);
   return { name:$("name").value.trim()||"이름", gender:$("gender").value, y:+$("y").value, m:+$("m").value, d:+$("d").value,
     hasTime:!$("notime").checked, hour:t[0], minute:t[1], jasi:$("jasi").value,
-    base:{y:bd[0],m:bd[1],d:bd[2]}, reportYear:+$("ry").value||bd[0], consultant:$("consultant").value.trim(), memo:$("memo").value.trim(), yongsinOverride:$("ysOv").value||null, yongsinTheory:$("ysTheory").value, yongsinReason:$("ysReason").value.trim(),
+    base:{y:bd[0],m:bd[1],d:bd[2]}, reportYear:+$("ry").value||bd[0], consultant:$("consultant").value.trim(), memo:$("memo").value.trim(), yongsinOverride:$("ysOv").value||null, yongsinTheory:$("ysTheory").value||"core", yongsinReason:$("ysReason").value.trim(),
     fp: hasFp? {fingers, rc, quick:$("fpquick").value||null, atdL:$("atdL").value, atdR:$("atdR").value} : null,
     actual:{ mbti:$("aMbti").value||null, ennea:+$("aEn").value||null, wing:+$("aWing").value||null, holland:hol.length===3?hol:null },
     checklist: ckCount()? JSON.parse(JSON.stringify(CK)) : null, ver:ver(), survey: W.Survey? W.Survey.get() : null };
