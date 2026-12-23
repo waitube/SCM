@@ -252,9 +252,24 @@
       <div class="elems" style="margin:12px 0">${['목', '화', '토', '금', '수'].map(e => `<span class="echip" style="background:${ELC[e]}">${e} ${cnt[e] ?? '-'}</span>`).join('')}</div>
       <div class="note">용신 판단 근거: ${esc(ys.reason || '-')}</div>
       <h3 style="font-size:15px;margin:18px 0 6px">${ilju}(日柱) 일주가 잘 맞는 직업</h3>
-      ${J ? `<div class="note">핵심: ${esc(J.core || '-')}</div>
-        <div class="jobs">${J.jobs.slice(0, 16).map(j => `<span class="tag">${esc(j.split(',')[0].split('(')[0].trim())}</span>`).join('')}</div>
-        <div class="note">${esc(J.summary || '')}</div>` : '<div class="empty">일주 직업 자료가 없습니다.</div>'}`;
+      ${J ? `<div class="note">핵심: ${esc((J.core || '-').replace(/\*\*/g, ''))}</div>
+        <div class="jobs">${J.jobs.slice(0, 16).map(j => `<span class="tag">${esc(j.split(',')[0].split('(')[0].replace(/\*\*/g, '').trim())}</span>`).join('')}</div>
+        <div class="note">${esc((J.summary || '').replace(/\*\*/g, ''))}</div>` : '<div class="empty">일주 직업 자료가 없습니다.</div>'}
+      ${futureHTML()}`;
+  }
+
+  /* ---------- 미래 직업 (WAI 리포트와 같은 계산) ---------- */
+  function futureHTML() {
+    if (!window.FutureJobs) return '';
+    const by = +state.input.bdate.slice(0, 4);
+    const F = window.FutureJobs(state.saju, state.ys, state.hasTime, by, new Date().getFullYear());
+    return `<h3 style="font-size:15px;margin:22px 0 6px">10~15년 후 미래 직업 TOP 5</h3>
+      <div class="note">용신 ${F.field} 기운의 ${esc(window.FutureJobs.FIELD[F.field])} 분야를 중심으로, 미래 직업 50개를 사주와 구성학으로 점수를 매긴 순서입니다.</div>
+      ${F.ranked.slice(0, 5).map((j, i) => `<div style="padding:10px 0;border-bottom:1px solid #EDEAE0">
+        <b>${i + 1}. ${esc(j.job)}</b>
+        <div class="tags"><span class="tag el" style="background:${ELC[j.elem]}">${j.elem}</span><span class="tag">${esc(j.group)}</span><span class="tag">AI 대체 위험 ${esc(j.risk)}</span></div>
+        <div class="note" style="margin-top:4px">${esc(j.role)}<br>맞는 이유: ${esc(j.why.join(' · ') || '전체 점수')}<br>관련 학과: ${esc(j.majors)}</div></div>`).join('')}
+      <div class="note" style="margin-top:8px">심리검사와 지문 결과까지 더한 순위는 WAI 종합성향 리포트에서 볼 수 있습니다. 직업을 정해 주는 결과가 아니라 진로를 넓게 살펴보는 참고 자료입니다.</div>`;
   }
 
   /* ---------- 탭 / 실행 ---------- */

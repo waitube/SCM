@@ -7,7 +7,7 @@
    갱신했다면 CACHE_NAME의 버전 숫자를 올려서 캐시를 새로 채우세요.
    ============================================================ */
 
-const CACHE_NAME = 'waitube-susi-v5';
+const CACHE_NAME = 'waitube-susi-v6';
 const ASSETS = [
   './index.html',
   './susi-styles.css',
@@ -16,6 +16,7 @@ const ASSETS = [
   './universities-data.js',
   './susi-data.min.js',
   './ilju-jobs.js',
+  './future-jobs.js',
   './susi-plus.js',
   './susi-ui.js',
   './manifest.json',
