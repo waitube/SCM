@@ -183,7 +183,7 @@
   function luckOfBranch(dayStem, branch, ys) {
     const S = C();
     const elem = S.BRANCH_ELEM[branch];
-    const god10 = S.tenGod10(dayStem, elem, branch % 2 === 0);
+    const god10 = S.tenGod10(dayStem, elem, S.branchIsYang(branch));
     const group5 = S.GROUP5[god10];
     const stage = S.twelveStage(dayStem, branch);
     const tier = STAGE_TIER[stage];
